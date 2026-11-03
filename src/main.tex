@@ -5,6 +5,19 @@
 % and appendices. The scaffold itself is not intended to meet that length.
 % Replace all \placeholder entries and figure boxes before submission.
 % Paper-review prompts must be completed after reading the original PDFs.
+%
+% TEAM ASSIGNMENTS
+% Bao-Minh-Triet Nguyen: Abstract, Introduction, Conclusion; final integration.
+% Minh-Thuan Le: Background/Paper Review; Method III-A--III-C;
+%   Discussion IV-C; membership plots, nine-rule table, paper references.
+% Vo-Khang-Duy Pham: Method III-D--III-G; Results/Discussion IV-A, IV-B,
+%   IV-D; worked calculation, output plot, baseline and sensitivity results.
+% Handoff: Thuan supplies membership parameters and all nine rules first.
+% Thuan and Duy agree on five input pairs, the crisp baseline, the uniform
+% centroid grid, and one rule OR membership-boundary change.
+% Duy calculates outputs; both cross-check model coverage and calculations.
+% Triet writes the final Abstract and Conclusion after results are verified.
+% Everyone supplies citations and records actual tool use and verification.
 \documentclass[conference,a4paper]{IEEEtran}
 
 \usepackage[T1]{fontenc}
@@ -15,6 +28,8 @@
 \usepackage[hidelinks]{hyperref}
 
 \newcommand{\placeholder}[1]{\textcolor{blue!60!black}{\textit{[TODO: #1]}}}
+\newcommand{\assignment}[1]{%
+  \par\noindent{\small\color{blue!60!black}\textbf{Assigned to:} #1\par}\smallskip}
 \newcommand{\figureplaceholder}[1]{%
   \fbox{\parbox[c][24mm][c]{0.90\columnwidth}{\centering\small #1}}}
 
@@ -50,7 +65,9 @@ duy.pham@example.com}
 
 \maketitle
 
+% Owner: Bao-Minh-Triet Nguyen. Write after the results are verified.
 \begin{abstract}
+\assignment{Bao-Minh-Triet Nguyen. Write after the results are verified.}
 \placeholder{Summarize the problem, the fuzzy fan-speed recommender,
 the worked example, the crisp-baseline comparison, and the main findings
 and limitations. Write this last; do not claim results before calculating them.}
@@ -61,8 +78,32 @@ fuzzy sets, linguistic rules, Mamdani inference, centroid defuzzification,
 fan-speed recommendation
 \end{IEEEkeywords}
 
+\section*{Team Assignments}
+\begin{itemize}
+\item \textbf{Bao-Minh-Triet Nguyen:} Abstract, Introduction, Conclusion,
+and final report integration.
+\item \textbf{Minh-Thuan Le:} Background and Paper Review; variables and
+assumptions; membership functions, parameter table, and plots; nine-rule
+table; rule coverage, conflicts, and sensitivity discussion; paper references.
+\item \textbf{Vo-Khang-Duy Pham:} Inference equations and manual worked
+example; aggregated-output and centroid plot; crisp baseline; five-case
+comparison; sensitivity experiment and results; limitations.
+\end{itemize}
+\noindent\textbf{Handoff and review:} Thuan supplies membership parameters
+and all nine rules first. Thuan and Duy agree on the five input pairs,
+crisp baseline, uniform centroid grid, and one rule or membership-boundary
+change. Duy calculates the outputs; both cross-check coverage and
+calculations. Triet then finalizes the Abstract and Conclusion.
+
+\noindent\textbf{Shared work:} Each author supplies citations and records
+actual tool use and verification. Thuan checks paper-reference metadata;
+Duy checks numerical consistency; Triet consolidates disclosures and
+checks final formatting and length.
+
+% Owner: Bao-Minh-Triet Nguyen (all subsections).
 \section{Introduction}
 \label{sec:introduction}
+\assignment{Bao-Minh-Triet Nguyen (all subsections).}
 \subsection{Motivation and Problem Statement}
 \placeholder{Introduce decisions described by linguistic terms and the
 guiding question: How can ``temperature is high'' determine fan speed?
@@ -78,8 +119,10 @@ from sensor inputs to a command; hardware and programming are optional.}
 \placeholder{Briefly describe the background, method and worked example,
 results and discussion, and conclusion sections.}
 
+% Owner: Minh-Thuan Le (all subsections and supporting paper citations).
 \section{Background and Paper Review}
 \label{sec:background}
+\assignment{Minh-Thuan Le (all subsections and supporting citations).}
 \subsection{Crisp Sets, Fuzzy Sets, and Linguistic Variables}
 \placeholder{Define crisp membership, fuzzy membership grades, universes
 of discourse, and linguistic variables. Explain why a membership grade
@@ -105,15 +148,20 @@ Separate published findings from team-designed assumptions and experiments.}
 
 \section{Method and Worked Example}
 \label{sec:method}
+% Owner: Minh-Thuan Le.
 \subsection{Variables, Ranges, and Assumptions}
+\assignment{Minh-Thuan Le.}
 Temperature $T$ ranges from $0$ to $40\,{}^{\circ}\mathrm{C}$,
 relative humidity $H$ ranges from $0$ to $100\%$, and the fan-speed
 command $u$ ranges from $0$ to $100\%$.
 \placeholder{Define the interpretation of the command, assumptions about
 inputs, and any policy for invalid or out-of-range measurements.}
 
+% Owner: Minh-Thuan Le, including the parameter table and membership plots.
+% Handoff to Duy: numerical parameters, formulas, overlaps, endpoint behavior.
 \subsection{Membership-Function Design}
 \label{sec:memberships}
+\assignment{Minh-Thuan Le, including the parameter table and membership plots.}
 \placeholder{Define exactly three fuzzy sets for each variable. Choose
 linguistic labels, function shapes, and numerical breakpoints. Ensure
 coverage of each full range, including endpoints, and justify overlaps.}
@@ -151,8 +199,11 @@ Identify the plots as team-generated or cite their source.}
 \placeholder{Discuss Table~\ref{tab:memberships} and
 Fig.~\ref{fig:memberships}, including range coverage.}
 
+% Owner: Minh-Thuan Le, including all nine consequents and their rationale.
+% Freeze this baseline rule table with Duy before numerical comparisons.
 \subsection{Complete Rule Base}
 \label{sec:rules}
+\assignment{Minh-Thuan Le, including all nine consequents and their rationale.}
 \placeholder{Define each rule as: IF temperature is $A_i$ AND humidity
 is $B_j$, THEN command is a selected $C_k$. Fill all nine cells of
 Table~\ref{tab:rules} and explain the rationale for the consequents.}
@@ -172,7 +223,9 @@ $A_3$ & TBD & TBD & TBD\\
 \end{tabular}
 \end{table}
 
+% Owner: Vo-Khang-Duy Pham. Define symbols and the actual centroid grid.
 \subsection{Mamdani Inference and Defuzzification}
+\assignment{Vo-Khang-Duy Pham. Define symbols and the actual centroid grid.}
 For rule $r$, let $A_r$, $B_r$, and $C_r$ denote its temperature,
 humidity, and command fuzzy sets. Their membership functions are
 $\mu_{A_r}$, $\mu_{B_r}$, and $\mu_{C_r}$, with dimensionless values
@@ -203,8 +256,12 @@ command. The denominator must be positive.
 approximation and check positive total membership. Cite the sources
 used for these equations and the inference procedure.}
 
+% Owner: Vo-Khang-Duy Pham, including the aggregated-output/centroid plot.
+% Reviewer: Minh-Thuan Le checks consistency with membership functions/rules.
 \subsection{Complete Manual Inference Calculation}
 \label{sec:worked-example}
+\assignment{Vo-Khang-Duy Pham, including the output plot and centroid.
+Minh-Thuan Le reviews consistency with the model and rules.}
 \placeholder{Choose a numerical pair $(T_0,H_0)$ in overlapping input
 regions so that multiple rules fire. Work through all steps below.}
 \begin{enumerate}
@@ -229,8 +286,11 @@ Mark the computed centroid command $u^*$.}
 \placeholder{Explain Fig.~\ref{fig:aggregation} and relate the numerical
 command to the activated linguistic rules.}
 
+% Owner: Vo-Khang-Duy Pham. Agree on baseline and five input pairs with Thuan.
 \subsection{Crisp-Threshold Baseline and Comparison Protocol}
 \label{sec:baseline}
+\assignment{Vo-Khang-Duy Pham. Agree on the baseline and five input pairs
+with Minh-Thuan Le.}
 \placeholder{Define an explicit deterministic baseline using $T$ and $H$:
 give numerical thresholds, output commands, equality conventions, and
 complete range coverage. State why it is a meaningful comparator.}
@@ -238,8 +298,10 @@ complete range coverage. State why it is a meaningful comparator.}
 and a multiple-rule case. Use the same pairs for the baseline and fuzzy
 model. State whether outputs are calculated by hand or code.}
 
+% Owner: Vo-Khang-Duy Pham. Agree on one controlled change with Thuan.
 \subsection{Sensitivity-Study Protocol}
 \label{sec:sensitivity-method}
+\assignment{Vo-Khang-Duy Pham. Agree on one controlled change with Minh-Thuan Le.}
 \placeholder{Choose one rule consequent OR one membership boundary to
 change. Record the original and modified values, justify the change,
 hold other settings fixed, and recompute outputs on the same five pairs.
@@ -247,7 +309,9 @@ Recheck coverage if changing a membership boundary.}
 
 \section{Results and Discussion}
 \label{sec:results}
+% Owner: Vo-Khang-Duy Pham, including all values in the comparison table.
 \subsection{Five-Case Baseline Comparison}
+\assignment{Vo-Khang-Duy Pham, including all comparison-table values.}
 \placeholder{Complete Table~\ref{tab:comparison} with verified values.
 Explain case selection, endpoint and threshold behavior, differences
 from the baseline, and any continuity or transition effects observed.}
@@ -271,26 +335,36 @@ Case & $T$ (${}^{\circ}$C) & $H$ (\%) & Crisp & Fuzzy & Modified\\
 \end{tabular}
 \end{table}
 
+% Owner: Vo-Khang-Duy Pham. Supply numerical findings to Thuan for IV-C.
 \subsection{Effect of the Rule or Membership Change}
+\assignment{Vo-Khang-Duy Pham. Share verified numerical findings with Minh-Thuan Le.}
 \placeholder{Compare original and modified commands and report numerical
 differences in percentage points. Explain which rules or memberships
 caused each effect, including unchanged cases and any tradeoffs.}
 
+% Owner: Minh-Thuan Le. Use Duy's verified sensitivity results for analysis.
+% Reviewer: Vo-Khang-Duy Pham checks coverage and rule-table completeness.
 \subsection{Rule Coverage, Conflicts, and Sensitivity}
+\assignment{Minh-Thuan Le, using Duy's verified results.
+Vo-Khang-Duy Pham reviews coverage and rule-table completeness.}
 \placeholder{Assess coverage across the input domain, simultaneous
 activation of different consequents, overlap effects, sensitivity to
 parameters, and sensitivity to the discrete centroid grid. Explain how
 max aggregation handles competing outputs and what it does not resolve.}
 
+% Owner: Vo-Khang-Duy Pham.
 \subsection{Limitations and Applicability}
+\assignment{Vo-Khang-Duy Pham.}
 \placeholder{Discuss subjective membership and rule choices, the small
 five-case evaluation, and absence of a physical plant model or feedback.
 Explain why a static command mapping alone cannot establish energy
 savings or closed-loop stability. Identify evidence required for those
 claims and avoid interpreting command percentage as measured power.}
 
+% Owner: Bao-Minh-Triet Nguyen. Base conclusions on verified team results.
 \section{Conclusion}
 \label{sec:conclusion}
+\assignment{Bao-Minh-Triet Nguyen. Base conclusions on verified team results.}
 \placeholder{Answer the guiding question, summarize the verified worked
 example and comparison findings, state the main limitation, and propose
 one concrete extension. Do not introduce new results.}
@@ -298,11 +372,16 @@ one concrete extension. Do not introduce new results.}
 % Complete this disclosure consistently with the assignment's requirement
 % to cite AI tools. Add a bibliography entry for each tool actually used,
 % with its real name/version (if known), URL, and access date.
+% All authors contribute their actual tool use and verification steps.
+% Coordinator: Bao-Minh-Triet Nguyen consolidates the disclosures.
 \section*{Tool Use and Verification}
+\assignment{All authors contribute; Bao-Minh-Triet Nguyen consolidates.}
 \placeholder{Identify any AI or computational tools actually used and
 their role. Describe independent verification of calculations, claims,
 and source citations. Credit externally sourced figures and tables.}
 
+% All authors supply citations for their own material.
+% Minh-Thuan Le checks paper-reference metadata; Triet checks integration.
 \begin{thebibliography}{00}
 \bibitem{zadeh1965}
 L. A. Zadeh, ``Fuzzy sets,'' \emph{Information and Control},
