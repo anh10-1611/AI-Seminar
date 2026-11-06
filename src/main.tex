@@ -120,109 +120,80 @@ from sensor inputs to a command; hardware and programming are optional.}
 results and discussion, and conclusion sections.}
 
 % Owner: Minh-Thuan Le (all subsections and supporting paper citations).
-\section{Background and Paper Review}
-\label{sec:background}
-\assignment{Minh-Thuan Le (all subsections and supporting citations).}
+\section{BACKGROUND AND PAPER REVIEW}
+
 \subsection{Crisp Sets, Fuzzy Sets, and Linguistic Variables}
-\placeholder{Define crisp membership, fuzzy membership grades, universes
-of discourse, and linguistic variables. Explain why a membership grade
-is not a probability, with a short example. Use Zadeh's paper as a source.}
-\cite{zadeh1965}
+In classical set theory, crisp sets restrict membership to binary values, meaning an element either completely belongs (1) or does not belong (0) to a set \cite{zadeh1965}. Conversely, a fuzzy set introduces a continuum of membership grades ranging from 0 to 1, effectively capturing the ambiguity of natural language \cite{zadeh1965}. It is critical to distinguish a fuzzy membership grade from probability: membership quantifies the degree of similarity or belonging to a vaguely defined linguistic variable (e.g., the concept of a "hot" room), whereas probability measures the statistical likelihood of a random event occurring \cite{zadeh1965}. 
 
 \subsection{Membership Functions and Fuzzy Operations}
-\placeholder{Explain triangular or trapezoidal membership functions,
-their parameters, and min/max interpretations of intersection and union.
-Include formulas and explain shoulder functions at range endpoints.}
+Fuzzy sets are characterized by membership functions, which map numerical inputs to their corresponding membership grades. This model utilizes both triangular and trapezoidal membership functions to cover the universe of discourse. Trapezoidal functions are specifically employed at the boundaries (shoulder functions) to ensure that extreme input values consistently return a membership grade of 1.0. In evaluating linguistic rules, the logical AND operation (intersection) is implemented using the minimum function, while the OR operation (union) is implemented using the maximum function \cite{zadeh1965}.
 
 \subsection{Review of Mamdani and Assilian}
-\placeholder{Review the required paper's objective, linguistic controller,
-method, reported findings, and limitations. Explain how linguistic rules
-produce numerical control decisions. Distinguish the original physical
-experiment from the team's fan-speed example.}
-\cite{mamdani1975}
+Mamdani and Assilian (1975) pioneered the application of fuzzy set theory to automatic control by developing a linguistic controller for a steam engine \cite{mamdani1975}. Their research demonstrated that heuristic rules (IF-THEN statements) derived from human operators could be mathematically translated into effective control strategies using fuzzy conditional statements \cite{mamdani1975}. The controller evaluated multiple rules simultaneously using min-max operators to infer numerical control actions, proving robust against plant non-linearities \cite{mamdani1975}.
 
 \subsection{Synthesis and Relevance to This Study}
-\placeholder{Connect Zadeh's fuzzy-set framework to Mamdani-style inference.
-Compare the papers' roles and explain which ideas the team adopts.
-Separate published findings from team-designed assumptions and experiments.}
+This study synthesizes Zadeh’s foundational fuzzy logic framework \cite{zadeh1965} with Mamdani's inference mechanism \cite{mamdani1975} to design a static fan-speed recommender. Unlike the original dynamic steam engine experiment, our model performs a static mapping from sensor inputs to a command percentage. We adopt the min-max inference approach to evaluate heuristic rules regarding ambient comfort.
 
-\section{Method and Worked Example}
-\label{sec:method}
-% Owner: Minh-Thuan Le.
+\section{METHOD AND WORKED EXAMPLE}
+
 \subsection{Variables, Ranges, and Assumptions}
-\assignment{Minh-Thuan Le.}
-Temperature $T$ ranges from $0$ to $40\,{}^{\circ}\mathrm{C}$,
-relative humidity $H$ ranges from $0$ to $100\%$, and the fan-speed
-command $u$ ranges from $0$ to $100\%$.
-\placeholder{Define the interpretation of the command, assumptions about
-inputs, and any policy for invalid or out-of-range measurements.}
+The recommender system evaluates two environmental inputs: temperature $T$ ranging from $0$ to $40^\circ\text{C}$, and relative humidity $H$ ranging from $0$ to $100\%$. The output is a fan-speed command $u$ scaled from $0$ to $100\%$. It is assumed that any sensor measurement falling outside these designated ranges will be clamped to the nearest valid endpoint.
 
-% Owner: Minh-Thuan Le, including the parameter table and membership plots.
-% Handoff to Duy: numerical parameters, formulas, overlaps, endpoint behavior.
 \subsection{Membership-Function Design}
-\label{sec:memberships}
-\assignment{Minh-Thuan Le, including the parameter table and membership plots.}
-\placeholder{Define exactly three fuzzy sets for each variable. Choose
-linguistic labels, function shapes, and numerical breakpoints. Ensure
-coverage of each full range, including endpoints, and justify overlaps.}
+Each variable is partitioned into exactly three fuzzy sets to cover its entire domain. The linguistic labels and their corresponding membership function breakpoints are detailed in Table \ref{tab:membership_params}.
 
-\begin{table}[tb]
-\caption{Membership-function specification to be completed.}
-\label{tab:memberships}
+\begin{table}[htbp]
+\caption{Membership-Function Specification}
+\label{tab:membership_params}
 \centering
-\small
-\begin{tabular}{llll}
+\begin{tabular}{clll}
 \hline
-Variable & Set & Shape & Parameters\\
+\textbf{Variable} & \textbf{Set} & \textbf{Shape} & \textbf{Parameters} \\
 \hline
-$T$ & $A_1$ & TBD & TBD\\
-$T$ & $A_2$ & TBD & TBD\\
-$T$ & $A_3$ & TBD & TBD\\
-$H$ & $B_1$ & TBD & TBD\\
-$H$ & $B_2$ & TBD & TBD\\
-$H$ & $B_3$ & TBD & TBD\\
-$u$ & $C_1$ & TBD & TBD\\
-$u$ & $C_2$ & TBD & TBD\\
-$u$ & $C_3$ & TBD & TBD\\
+$T$ & $A_1$ (Cool) & Trapezoidal & [0, 0, 15, 25] \\
+$T$ & $A_2$ (Warm) & Triangular  & [15, 25, 35] \\
+$T$ & $A_3$ (Hot)  & Trapezoidal & [25, 35, 40, 40] \\
+$H$ & $B_1$ (Dry)  & Trapezoidal & [0, 0, 30, 50] \\
+$H$ & $B_2$ (Normal)& Triangular & [30, 50, 70] \\
+$H$ & $B_3$ (Wet)  & Trapezoidal & [50, 70, 100, 100] \\
+$u$ & $C_1$ (Slow) & Trapezoidal & [0, 0, 30, 50] \\
+$u$ & $C_2$ (Medium)& Triangular & [30, 50, 70] \\
+$u$ & $C_3$ (Fast) & Trapezoidal & [50, 70, 100, 100] \\
 \hline
 \end{tabular}
 \end{table}
 
-\begin{figure}[tb]
+\begin{figure}[htbp]
 \centering
-\figureplaceholder{Insert membership plots for $T$, $H$, and $u$.\\
-Label axes, units, linguistic sets, and breakpoints.}
-\caption{Placeholder for the three variables' membership functions.
-Identify the plots as team-generated or cite their source.}
-\label{fig:memberships}
+% Lưu ý: Thay 'figure1.png' bằng 'fig1.png' nếu tệp của bạn tên là fig1.png
+\includegraphics[width=\linewidth]{figure1.png}
+\caption{Membership functions for Temperature ($T$), Relative Humidity ($H$), and Fan Speed Command ($u$).}
+\label{fig:membership_plots}
 \end{figure}
-\placeholder{Discuss Table~\ref{tab:memberships} and
-Fig.~\ref{fig:memberships}, including range coverage.}
-
-% Owner: Minh-Thuan Le, including all nine consequents and their rationale.
-% Freeze this baseline rule table with Duy before numerical comparisons.
 \subsection{Complete Rule Base}
-\label{sec:rules}
-\assignment{Minh-Thuan Le, including all nine consequents and their rationale.}
-\placeholder{Define each rule as: IF temperature is $A_i$ AND humidity
-is $B_j$, THEN command is a selected $C_k$. Fill all nine cells of
-Table~\ref{tab:rules} and explain the rationale for the consequents.}
+The system evaluates nine IF-THEN rules combining temperature and humidity to determine the fan speed, as matrixed in Table \ref{tab:nine_rules}. 
 
-\begin{table}[tb]
-\caption{Nine-rule matrix: replace each TBD with an output-set label.}
-\label{tab:rules}
+\begin{table}[htbp]
+\caption{Nine-Rule Matrix for Fan-Speed Command}
+\label{tab:nine_rules}
 \centering
-\begin{tabular}{lccc}
+\begin{tabular}{rccc}
 \hline
-Temperature / Humidity & $B_1$ & $B_2$ & $B_3$\\
+\textbf{Temperature / Humidity} & \textbf{$B_1$ (Dry)} & \textbf{$B_2$ (Normal)} & \textbf{$B_3$ (Wet)} \\
 \hline
-$A_1$ & TBD & TBD & TBD\\
-$A_2$ & TBD & TBD & TBD\\
-$A_3$ & TBD & TBD & TBD\\
+\textbf{$A_1$ (Cool)} & $C_1$ (Slow) & $C_1$ (Slow) & $C_2$ (Medium) \\
+\textbf{$A_2$ (Warm)} & $C_1$ (Slow) & $C_2$ (Medium) & $C_3$ (Fast) \\
+\textbf{$A_3$ (Hot)}  & $C_2$ (Medium) & $C_3$ (Fast) & $C_3$ (Fast) \\
 \hline
 \end{tabular}
 \end{table}
 
+The rationale for the consequents is grounded in human thermal comfort heuristics:
+\begin{itemize}
+    \item When the ambient temperature is Cool ($A_1$), the fan primarily operates at a Slow speed ($C_1$) to maintain basic air circulation. However, if the humidity reaches Wet levels ($B_3$), the speed increases to Medium ($C_2$) to mitigate clamminess.
+    \item Under Warm conditions ($A_2$), Dry air ($B_1$) allows sweat to evaporate easily, requiring only a Slow speed ($C_1$). Conversely, Wet conditions ($B_3$) severely hinder evaporation, necessitating a Fast command ($C_3$).
+    \item When it is Hot ($A_3$), the fan defaults to a Fast speed ($C_3$) across most humidity levels to maximize cooling. The only exception is extremely Dry air ($B_1$), where a Fast fan would circulate hot, dry air (acting like a heater), so the speed is reduced to Medium ($C_2$).
+\end{itemize}
 % Owner: Vo-Khang-Duy Pham. Define symbols and the actual centroid grid.
 \subsection{Mamdani Inference and Defuzzification}
 \assignment{Vo-Khang-Duy Pham. Define symbols and the actual centroid grid.}
