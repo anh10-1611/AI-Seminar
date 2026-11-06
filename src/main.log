@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.29 (MiKTeX 26.5) (preloaded format=pdflatex 2026.11.4)  4 NOV 2026 23:47
+This is pdfTeX, Version 3.141592653-2.6-1.40.29 (MiKTeX 26.5) (preloaded format=pdflatex 2026.11.4)  6 NOV 2026 22:45
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
@@ -377,15 +377,21 @@ File: umsa.fd 2013/01/14 v3.01 AMS symbols A
 LaTeX Font Info:    Trying to load font information for U+msb on input line 83.
  (C:\Users\Le Minh Thuan\AppData\Local\Programs\MiKTeX\tex/latex/amsfonts\umsb.fd
 File: umsb.fd 2013/01/14 v3.01 AMS symbols B
-)
-Underfull \hbox (badness 3302) in paragraph at lines 129--131
-[][]\T1/ptm/m/it/10 [TODO: De-fine crisp mem-ber-ship, fuzzy mem-ber-ship
+) [1{C:/Users/Le Minh Thuan/AppData/Local/MiKTeX/fonts/map/pdftex/pdftex.map}{C:/Users/Le Minh Thuan/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/base/8r.enc}
+
+
+]
+<figure1.png, id=121, 578.16pt x 722.7pt>
+File: figure1.png Graphic file (type png)
+<use figure1.png>
+Package pdftex.def Info: figure1.png  used on input line 169.
+(pdftex.def)             Requested size: 252.0pt x 315.00052pt.
+
+Overfull \hbox (17.95265pt too wide) in paragraph at lines 180--189
+ [][] 
  []
 
-[1{C:/Users/Le Minh Thuan/AppData/Local/MiKTeX/fonts/map/pdftex/pdftex.map}{C:/Users/Le Minh Thuan/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/base/8r.enc}
-
-
-] [2]
+[2 <./figure1.png>] [3]
 
 ** Conference Paper **
 Before submitting the final camera ready copy, remember to:
@@ -397,26 +403,28 @@ Before submitting the final camera ready copy, remember to:
  uses only Type 1 fonts and that every step in the generation
  process uses the appropriate paper size.
 
-[3] (main.aux)
+[4
+
+] (main.aux)
  ***********
 LaTeX2e <2026-06-01>
 L3 programming layer <2026-09-09>
  ***********
 Package rerunfilecheck Info: File `main.out' has not changed.
-(rerunfilecheck)             Checksum: 58AB8E1A5D7A6A8D77E1FCEEB1282482;4977.
+(rerunfilecheck)             Checksum: 2E1E7A917439843FCD4992EDFF9BC29D;4977.
  ) 
 Here is how much of TeX's memory you used:
- 11440 strings out of 467392
- 178857 string characters out of 5401715
- 621026 words of memory out of 5000000
- 40611 multiletter control sequences out of 15000+600000
- 743469 words of font info for 159 fonts, out of 8000000 for 9000
+ 11445 strings out of 467392
+ 178954 string characters out of 5401715
+ 619754 words of memory out of 5000000
+ 40614 multiletter control sequences out of 15000+600000
+ 744576 words of font info for 160 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 74i,9n,79p,392b,444s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 74i,9n,79p,711b,451s stack positions out of 10000i,1000n,20000p,200000b,200000s
 <C:/Users/Le Minh Thuan/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmex10.pfb><C:/Users/Le Minh Thuan/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi10.pfb><C:/Users/Le Minh Thuan/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi5.pfb><C:/Users/Le Minh Thuan/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi7.pfb><C:/Users/Le Minh Thuan/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi8.pfb><C:/Users/Le Minh Thuan/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmmi9.pfb><C:/Users/Le Minh Thuan/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmr10.pfb><C:/Users/Le Minh Thuan/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmr6.pfb><C:/Users/Le Minh Thuan/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmr7.pfb><C:/Users/Le Minh Thuan/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy10.pfb><C:/Users/Le Minh Thuan/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy6.pfb><C:/Users/Le Minh Thuan/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/cmsy7.pfb><C:/Users/Le Minh Thuan/AppData/Local/Programs/MiKTeX/fonts/type1/urw/times/utmb8a.pfb><C:/Users/Le Minh Thuan/AppData/Local/Programs/MiKTeX/fonts/type1/urw/times/utmbi8a.pfb><C:/Users/Le Minh Thuan/AppData/Local/Programs/MiKTeX/fonts/type1/urw/times/utmr8a.pfb><C:/Users/Le Minh Thuan/AppData/Local/Programs/MiKTeX/fonts/type1/urw/times/utmri8a.pfb>
-Output written on d:/3rd\AI\Seminar\AI-Seminar\src\main.pdf (3 pages, 220360 bytes).
+Output written on d:/3rd\AI\Seminar\AI-Seminar\src\main.pdf (4 pages, 323133 bytes).
 PDF statistics:
- 239 PDF objects out of 1000 (max. 8388607)
- 46 named destinations out of 1000 (max. 500000)
- 193 words of extra memory for PDF output out of 10000 (max. 10000000)
+ 252 PDF objects out of 1000 (max. 8388607)
+ 47 named destinations out of 1000 (max. 500000)
+ 198 words of extra memory for PDF output out of 10000 (max. 10000000)
 
