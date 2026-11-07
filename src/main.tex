@@ -371,12 +371,11 @@ This quantitative comparison confirms that boundary tuning selectively adjusts t
 % Owner: Minh-Thuan Le. Use Duy's verified sensitivity results for analysis.
 % Reviewer: Vo-Khang-Duy Pham checks coverage and rule-table completeness.
 \subsection{Rule Coverage, Conflicts, and Sensitivity}
-\assignment{Minh-Thuan Le, using Duy's verified results.
-Vo-Khang-Duy Pham reviews coverage and rule-table completeness.}
-\placeholder{Assess coverage across the input domain, simultaneous
-activation of different consequents, overlap effects, sensitivity to
-parameters, and sensitivity to the discrete centroid grid. Explain how
-max aggregation handles competing outputs and what it does not resolve.}
+The fuzzy model successfully covers the entire input domain ($[0, 40]^\circ\text{C} \times [0, 100]\%$). Because adjacent membership functions overlap, every valid input pair triggers at least one rule with a non-zero firing strength, preventing undefined outputs. 
+
+When overlapping regions activate multiple rules with different consequents (conflicts), the maximum aggregation operator evaluates them concurrently. As demonstrated in Case 2 (Table \ref{tab:comparison}), inputs at the boundaries of Cool/Warm and Normal/Wet activate rules suggesting Slow, Medium, and Fast commands simultaneously. The maximum operator creates a combined envelope representing a compromise between these conflicting heuristics. However, max aggregation only reflects the most dominant truth values and does not inherently weight the density of firing rules; three weakly firing rules will not overpower one strongly firing rule.
+
+The sensitivity study (Case 3) highlights the model's responsiveness to parameter changes. Shifting the $A_3$ (Hot) membership boundary lowered the activation threshold for high-speed cooling, smoothly increasing the centroid output from $50.00\%$ to $67.50\%$. Unlike crisp thresholds, which cause abrupt step changes, this parameter shift demonstrated that fuzzy logic provides a graduated response, smoothly transitioning the fan speed to adapt to heightened thermal sensitivity. Finally, it must be noted that the discrete centroid grid resolution (11 points) slightly bounds extreme outputs, preventing the centroid from reaching exactly $0\%$ or $100\%$.
 
 % Owner: Vo-Khang-Duy Pham.
 \subsection{Limitations and Applicability}
