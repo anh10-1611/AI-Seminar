@@ -161,16 +161,21 @@ Section V answers the guiding question and identifies a concrete extension.
 \section{BACKGROUND AND PAPER REVIEW}
 
 \subsection{Crisp Sets, Fuzzy Sets, and Linguistic Variables}
-In classical set theory, crisp sets restrict membership to binary values, meaning an element either completely belongs (1) or does not belong (0) to a set \cite{zadeh1965}. Conversely, a fuzzy set introduces a continuum of membership grades ranging from 0 to 1, effectively capturing the ambiguity of natural language \cite{zadeh1965}. It is critical to distinguish a fuzzy membership grade from probability: membership quantifies the degree of similarity or belonging to a vaguely defined linguistic variable (e.g., the concept of a "hot" room), whereas probability measures the statistical likelihood of a random event occurring \cite{zadeh1965}. 
+In classical set theory, crisp sets restrict membership to binary values, meaning an element either completely belongs (1) or does not belong (0) to a set \cite[p.~339]{zadeh1965}. 
+Conversely, a fuzzy set introduces a continuum of membership grades ranging from 0 to 1, effectively capturing the ambiguity of natural language \cite[pp.~338--339]{zadeh1965}. 
+It is critical to distinguish a fuzzy membership grade from probability: membership quantifies the degree of belonging to a vaguely defined set (e.g., the concept of a "hot" room), whereas probability measures the likelihood of an event occurring \cite[pp.~339--340]{zadeh1965}.
 
 \subsection{Membership Functions and Fuzzy Operations}
-Fuzzy sets are characterized by membership functions, which map numerical inputs to their corresponding membership grades. This model utilizes both triangular and trapezoidal membership functions to cover the universe of discourse. Trapezoidal functions are specifically employed at the boundaries (shoulder functions) to ensure that extreme input values consistently return a membership grade of 1.0. In evaluating linguistic rules, the logical AND operation (intersection) is implemented using the minimum function, while the OR operation (union) is implemented using the maximum function \cite{zadeh1965}.
+Fuzzy sets are characterized by membership functions, which map numerical inputs to their corresponding membership grades. 
+This model utilizes both triangular and trapezoidal membership functions to cover the universe of discourse. 
+Trapezoidal functions are specifically employed at the boundaries (shoulder functions) to ensure that extreme input values consistently return a membership grade of 1.0. 
+In evaluating linguistic rules, the logical AND operation (intersection) is implemented using the minimum function, while the OR operation (union) is implemented using the maximum function \cite[pp.~340--341]{zadeh1965}.
 
 \subsection{Review of Mamdani and Assilian}
-Mamdani and Assilian (1975) pioneered the application of fuzzy set theory to automatic control by developing a linguistic controller for a steam engine \cite{mamdani1975}. Their research demonstrated that heuristic rules (IF-THEN statements) derived from human operators could be mathematically translated into effective control strategies using fuzzy conditional statements \cite{mamdani1975}. The controller evaluated multiple rules simultaneously using min-max operators to infer numerical control actions, proving robust against plant non-linearities \cite{mamdani1975}.
+Mamdani and Assilian (1975) demonstrated the application of fuzzy set theory to automatic control by developing a linguistic controller for a steam engine \cite[pp.~1--2]{mamdani1975}. Their research demonstrated that heuristic rules (IF-THEN statements) derived from human operators could be mathematically translated into effective control strategies using fuzzy conditional statements \cite[pp.~3--5]{mamdani1975}. The controller evaluated multiple rules simultaneously using min-max operators to infer numerical control actions, performing well on the nonlinear plant in the reported experiments \cite[pp.~6--7]{mamdani1975}. Unlike the centroid method used here, the original experiment selected actions using membership maxima, with midpoint handling for multiple or flat peaks \cite[p.~5]{mamdani1975}.
 
 \subsection{Synthesis and Relevance to This Study}
-This study synthesizes Zadeh’s foundational fuzzy logic framework \cite{zadeh1965} with Mamdani's inference mechanism \cite{mamdani1975} to design a static fan-speed recommender. Unlike the original dynamic steam engine experiment, our model performs a static mapping from sensor inputs to a command percentage. We adopt the min-max inference approach to evaluate heuristic rules regarding ambient comfort.
+This study synthesizes Zadeh's foundational fuzzy-set framework \cite{zadeh1965} with Mamdani's inference mechanism \cite{mamdani1975} to design a static fan-speed recommender. Unlike the original dynamic steam engine experiment, our model performs a static mapping from sensor inputs to a command percentage. We adopt the min-max inference approach to evaluate heuristic rules regarding ambient comfort.
 
 \section{METHOD AND WORKED EXAMPLE}
 
@@ -238,13 +243,13 @@ The rationale for the consequents is grounded in human thermal comfort heuristic
 For rule $r$, let $A_r$, $B_r$, and $C_r$ denote its temperature,
 humidity, and command fuzzy sets. Their membership functions are
 $\mu_{A_r}$, $\mu_{B_r}$, and $\mu_{C_r}$, with dimensionless values
-in $[0,1]$. Minimum implements AND and consequent clipping \cite{zadeh1965,mamdani1975}:
+in $[0,1]$. Minimum implements AND and consequent clipping \cite[p.~4]{mamdani1975}:
 \begin{align}
 \alpha_r &= \min\{\mu_{A_r}(T),\mu_{B_r}(H)\},\label{eq:firing}\\
 \mu'_r(u) &= \min\{\alpha_r,\mu_{C_r}(u)\}.\label{eq:clipping}
 \end{align}
 Here $\alpha_r$ is the firing strength and $\mu'_r$ is the clipped
-consequent. Maximum aggregates the nine rules:
+consequent. Maximum aggregates the nine rules \cite[pp.~4--5]{mamdani1975}:
 \begin{equation}
 \mu_{\mathrm{out}}(u)=\max_{r\in\{1,\ldots,9\}}\mu'_r(u).
 \label{eq:aggregation}
@@ -253,7 +258,7 @@ To calculate the crisp defuzzified command $u^*$, we discretize the continuous o
 \begin{equation}
 u_j \in \{0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100\}\%, \quad j = 1, \ldots, 11.
 \end{equation}
-The discrete centroid defuzzification is evaluated as:
+The discrete centroid defuzzification is evaluated as \cite{mathworks_defuzz}:
 \begin{equation}
 u^*\approx
 \frac{\sum_{j=1}^{M}u_j\mu_{\mathrm{out}}(u_j)}
@@ -474,7 +479,10 @@ mapping translates into useful behavior over time.
 \section*{Tool Use and Verification}
 OpenAI Codex~\cite{codex2026} assisted with drafting and editing the
 Abstract, Introduction, and Conclusion from the existing report and
-results handoff. During this revision, the project script
+results handoff, and assisted with a subsequent citation audit. The audit
+checked the cited definitions and inference operations against the original
+papers, verified reference metadata against publisher records, and added
+a separate source for centroid defuzzification. During this revision, the project script
 \texttt{compute\_fuzzy.py} was executed to reproduce the five original
 and modified outputs and the worked-example numerator and denominator.
 The reported memberships and active rules were also checked against the
@@ -501,10 +509,16 @@ with a fuzzy logic controller,'' \emph{International Journal of
 Man-Machine Studies}, vol. 7, no. 1, pp. 1--13, 1975,
 doi: \href{https://doi.org/10.1016/S0020-7373(75)80002-2}{10.1016/S0020-7373(75)80002-2}.
 
+\bibitem{mathworks_defuzz}
+MathWorks, ``Defuzzification methods,'' \emph{Fuzzy Logic Toolbox Documentation}.
+[Online]. Available:
+\url{https://www.mathworks.com/help/fuzzy/defuzzification-methods.html}.
+Accessed: Nov. 8, 2026.
+
 \bibitem{codex2026}
 OpenAI, ``Codex,'' AI-assisted drafting and editing tool.
 [Online]. Available: \url{https://openai.com/codex/}.
-Accessed: Nov. 7, 2026.
+Accessed: Nov. 8, 2026.
 \end{thebibliography}
 
 % Optional appendix: uncomment if detailed calculations or code are needed.
