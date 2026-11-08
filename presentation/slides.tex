@@ -7,11 +7,11 @@
 % Packages
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
+\usepackage{lmodern}
 \usepackage{amsmath,amssymb}
 \usepackage{graphicx}
 \usepackage{booktabs}
 \usepackage{tikz}
-\usepackage{colortbl}
 
 % Custom Colors & Setup
 \definecolor{primaryblue}{RGB}{24, 76, 120}
@@ -23,10 +23,13 @@
 % Information
 \title[Fuzzy Logic \& Mamdani Inference]{Fuzzy Logic and Mamdani Inference}
 \subtitle{Making Decisions with Linguistic Rules: Smart Fan Speed Control}
-\author[Nguyen, Le, Pham]{%
-  Bao-Minh-Triet Nguyen (24125047) \and 
-  Minh-Thuan Le (24125105) \and 
-  Vo-Khang-Duy Pham (24125098)%
+\author[Triet, Thuan, Duy]{%
+  \texorpdfstring{
+    \begin{tabular}{ccc}
+      \textbf{Bao-Minh-Triet Nguyen} & \textbf{Minh-Thuan Le} & \textbf{Vo-Khang-Duy Pham} \\
+      {\small ID: 24125047} & {\small ID: 24125105} & {\small ID: 24125098}
+    \end{tabular}%
+  }{Bao-Minh-Triet Nguyen, Minh-Thuan Le, Vo-Khang-Duy Pham}
 }
 \institute[VNU-HCM US]{Faculty of Information Technology\\University of Science, VNU-HCM}
 \date{CS420 Seminar -- Topic S10}
@@ -77,31 +80,34 @@
 
 \begin{frame}{System Architecture \& State Space}
   \begin{columns}[c]
-    \begin{column}{0.45\textwidth}
+    \begin{column}{0.48\textwidth}
+      {\small
       \textbf{Input/Output Specifications:}
-      \begin{itemize}
+      \begin{itemize}\setlength{\itemsep}{2pt}
         \item \textbf{Input 1 - Temperature ($T$):}
           \begin{itemize}
             \item Domain: $[0, 40]^\circ\text{C}$
-            \item Linguistic terms: Cool ($A_1$), Warm ($A_2$), Hot ($A_3$)
+            \item Terms: Cool ($A_1$), Warm ($A_2$), Hot ($A_3$)
           \end{itemize}
         \item \textbf{Input 2 - Humidity ($H$):}
           \begin{itemize}
             \item Domain: $[0, 100]\%$
-            \item Linguistic terms: Dry ($B_1$), Normal ($B_2$), Wet ($B_3$)
+            \item Terms: Dry ($B_1$), Normal ($B_2$), Wet ($B_3$)
           \end{itemize}
         \item \textbf{Output - Fan Speed ($u$):}
           \begin{itemize}
             \item Domain: $[0, 100]\%$
-            \item Linguistic terms: Slow ($C_1$), Med ($C_2$), Fast ($C_3$)
+            \item Terms: Slow ($C_1$), Med ($C_2$), Fast ($C_3$)
           \end{itemize}
       \end{itemize}
+      }
     \end{column}
-    \begin{column}{0.55\textwidth}
+    \begin{column}{0.52\textwidth}
       \centering
-      \includegraphics[width=\linewidth]{../src/figure1.png}
-      \vspace{-0.2cm}
-      {\scriptsize \textit{Triangular and trapezoidal membership functions for inputs and output.}}
+      \includegraphics[height=0.72\textheight,keepaspectratio]{../src/figure1.png}
+      
+      \vspace{0.1cm}
+      {\tiny \textit{Triangular and trapezoidal membership functions ($T, H, u$).}}
     \end{column}
   \end{columns}
 \end{frame}
