@@ -414,23 +414,42 @@ This quantitative comparison confirms that boundary tuning selectively adjusts t
 % Owner: Minh-Thuan Le. Use Duy's verified sensitivity results for analysis.
 % Reviewer: Vo-Khang-Duy Pham checks coverage and rule-table completeness.
 \subsection{Rule Coverage, Conflicts, and Sensitivity}
-\assignment{Minh-Thuan Le, using Duy's verified results.
-Vo-Khang-Duy Pham reviews coverage and rule-table completeness.}
-\placeholder{Assess coverage across the input domain, simultaneous
-activation of different consequents, overlap effects, sensitivity to
-parameters, and sensitivity to the discrete centroid grid. Explain how
-max aggregation handles competing outputs and what it does not resolve.}
+The fuzzy model successfully covers the entire input domain ($[0, 40]^\circ\text{C} \times [0, 100]\%$). Because adjacent membership functions overlap, every valid input pair triggers at least one rule with a non-zero firing strength, preventing undefined outputs. 
+
+When overlapping regions activate multiple rules with different consequents (conflicts), the maximum aggregation operator evaluates them concurrently. As demonstrated in Case 2 (Table \ref{tab:comparison}), inputs at the boundaries of Cool/Warm and Normal/Wet activate rules suggesting Slow, Medium, and Fast commands simultaneously. The maximum operator creates a combined envelope representing a compromise between these conflicting heuristics. However, max aggregation only reflects the most dominant truth values and does not inherently weight the density of firing rules; three weakly firing rules will not overpower one strongly firing rule.
+
+The sensitivity study (Case 3) highlights the model's responsiveness to parameter changes. Shifting the $A_3$ (Hot) membership boundary lowered the activation threshold for high-speed cooling, smoothly increasing the centroid output from $50.00\%$ to $67.50\%$. Unlike crisp thresholds, which cause abrupt step changes, this parameter shift demonstrated that fuzzy logic provides a graduated response, smoothly transitioning the fan speed to adapt to heightened thermal sensitivity. Finally, it must be noted that the discrete centroid grid resolution (11 points) slightly bounds extreme outputs, preventing the centroid from reaching exactly $0\%$ or $100\%$.
 
 % Owner: Vo-Khang-Duy Pham.
 \subsection{Limitations and Applicability}
 \label{sec:limitations}
-While fuzzy logic provides continuous and intuitive mapping, several fundamental limitations must be acknowledged:
-\begin{enumerate}
-\item \textbf{Subjectivity in Membership and Rule Design:} The partition boundaries and rule matrices are designed heuristically based on qualitative comfort perceptions. Different designers could select different breakpoints, resulting in slightly divergent command outputs.
-\item \textbf{Absence of Physical Plant Dynamics and Closed-Loop Feedback:} The proposed model is an open-loop static recommender mapping $(T, H) \mapsto u$. It does not model thermal inertia, room volume, air flow dynamics, or heat sources.
-\item \textbf{No Direct Energy Savings Guarantee:} Command percentage cannot be conflated with electrical power consumption or energy savings. Without dynamic closed-loop integration with a physical room and sensor feedback, claims regarding energy efficiency or closed-loop Lyapunov stability cannot be substantiated.
-\item \textbf{Discretization Sensitivity:} Centroid defuzzification approximated via $M=11$ points introduces slight discretization bias at the extreme boundaries (e.g., yielding $82.22\%$ instead of $85\%$--$90\%$ for extreme inputs).
-\end{enumerate}
+The fan-speed example shows how linguistic rules can lead to a numerical
+recommendation. To understand where this approach could be useful, we
+also need to consider the assumptions behind the model and what the
+results can tell us about a real system.
+
+The recommendations depend on how the membership functions and rules are
+chosen. In this example, they reflect qualitative assumptions about
+comfort rather than measurements from users or a physical room. Other
+reasonable choices could produce different commands, as the sensitivity
+experiment shows.
+
+The model also considers temperature and humidity only at a given moment.
+It does not describe how a room responds after the fan speed changes or
+account for room size, heat sources, thermal inertia, and airflow. The
+results therefore explain how the rules produce a recommendation, but do
+not establish how well that recommendation would work in practice.
+
+A lower command percentage does not necessarily mean lower energy use.
+Assessing energy savings would require a model or measurements of the
+fan's power consumption over time. Similarly, closed-loop stability cannot
+be established without considering the room dynamics and feedback from
+sensors.
+
+Finally, the centroid is calculated using only $M=11$ output points.
+This keeps the worked example easy to follow, but the grid spacing can
+affect the resulting command. Comparing these results with a finer grid
+or the continuous centroid would help quantify that effect.
 
 % Owner: Bao-Minh-Triet Nguyen. Base conclusions on verified team results.
 \section{Conclusion}

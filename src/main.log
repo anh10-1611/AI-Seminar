@@ -1,4 +1,4 @@
-This is pdfTeX, Version 3.141592653-2.6-1.40.28 (MiKTeX 25.12) (preloaded format=pdflatex 2026.11.3)  8 NOV 2026 08:16
+This is pdfTeX, Version 3.141592653-2.6-1.40.28 (MiKTeX 25.12) (preloaded format=pdflatex 2026.11.3)  8 NOV 2026 08:39
 entering extended mode
  restricted \write18 enabled.
  file:line:error style messages enabled.
@@ -457,22 +457,22 @@ iet/AppData/Local/Programs/MiKTeX/fonts/enc/dvips/base/8r.enc}
 
 
 ]
-Underfull \hbox (badness 2080) in paragraph at lines 173--174
+Underfull \hbox (badness 2080) in paragraph at lines 178--179
 []\T1/ptm/m/n/10 This study syn-the-sizes Zadeh's foun-da-tional fuzzy-set
  []
 
 <figure1.png, id=143, 578.16pt x 722.7pt>
 File: figure1.png Graphic file (type png)
 <use figure1.png>
-Package pdftex.def Info: figure1.png  used on input line 207.
+Package pdftex.def Info: figure1.png  used on input line 212.
 (pdftex.def)             Requested size: 252.0pt x 315.00052pt.
 
-Overfull \hbox (17.95265pt too wide) in paragraph at lines 218--227
+Overfull \hbox (17.95265pt too wide) in paragraph at lines 223--232
  [][] 
  []
 
 [2]
-Overfull \hbox (15.40611pt too wide) detected at line 255
+Overfull \hbox (15.40611pt too wide) detected at line 260
 [][][]\OML/cmm/m/it/10 u[] \OMS/cmsy/m/n/10 2 f\OT1/cmr/m/n/10 0\OML/cmm/m/it/1
 0 ; \OT1/cmr/m/n/10 10\OML/cmm/m/it/10 ; \OT1/cmr/m/n/10 20\OML/cmm/m/it/10 ; \
 OT1/cmr/m/n/10 30\OML/cmm/m/it/10 ; \OT1/cmr/m/n/10 40\OML/cmm/m/it/10 ; \OT1/c
@@ -487,21 +487,21 @@ n/10 70\OML/cmm/m/it/10 ; \OT1/cmr/m/n/10 80\OML/cmm/m/it/10 ; \OT1/cmr/m/n/10
 <fig2.png, id=179, 578.16pt x 325.215pt>
 File: fig2.png Graphic file (type png)
 <use fig2.png>
-Package pdftex.def Info: fig2.png  used on input line 327.
+Package pdftex.def Info: fig2.png  used on input line 332.
 (pdftex.def)             Requested size: 252.0pt x 141.75023pt.
 
-Overfull \hbox (34.70473pt too wide) detected at line 346
+Overfull \hbox (34.70473pt too wide) detected at line 351
 [][][]\OML/cmm/m/it/10 u[]\OT1/cmr/m/n/10 (\OML/cmm/m/it/10 T; H\OT1/cmr/m/n/10
  ) = []
  []
 
 
-Overfull \hbox (4.14015pt too wide) in paragraph at lines 378--389
+Overfull \hbox (4.14015pt too wide) in paragraph at lines 383--394
  [][] 
  []
 
 [4 <./fig2.png>]
-Underfull \hbox (badness 1845) in paragraph at lines 451--459
+Underfull \hbox (badness 1845) in paragraph at lines 475--483
 \OT1/cmr/m/n/10 [25\OML/cmm/m/it/10 ; \OT1/cmr/m/n/10 35\OML/cmm/m/it/10 ; \OT1
 /cmr/m/n/10 40\OML/cmm/m/it/10 ; \OT1/cmr/m/n/10 40]$ \T1/ptm/m/n/10 to $\OT1/c
 mr/m/n/10 [20\OML/cmm/m/it/10 ; \OT1/cmr/m/n/10 30\OML/cmm/m/it/10 ; \OT1/cmr/m
@@ -509,12 +509,12 @@ mr/m/n/10 [20\OML/cmm/m/it/10 ; \OT1/cmr/m/n/10 30\OML/cmm/m/it/10 ; \OT1/cmr/m
 and at
  []
 
-LaTeX Font Info:    Trying to load font information for T1+pcr on input line 48
-1.
-(C:\Users\triet\AppData\Local\Programs\MiKTeX\tex/latex/psnfss\t1pcr.fd
+[5]
+LaTeX Font Info:    Trying to load font information for T1+pcr on input line 50
+5.
+ (C:\Users\triet\AppData\Local\Programs\MiKTeX\tex/latex/psnfss\t1pcr.fd
 File: t1pcr.fd 2001/06/04 font definitions for T1/pcr.
 )
-[5]
 
 ** Conference Paper **
 Before submitting the final camera ready copy, remember to:
@@ -537,13 +537,13 @@ Package rerunfilecheck Info: File `main.out' has not changed.
 (rerunfilecheck)             Checksum: A6F959F85C0298BE5327CA8C3D9C5199;5765.
  ) 
 Here is how much of TeX's memory you used:
- 11463 strings out of 467871
- 176759 string characters out of 5418376
+ 11458 strings out of 467871
+ 176729 string characters out of 5418376
  612065 words of memory out of 5000000
  40140 multiletter control sequences out of 15000+600000
- 744528 words of font info for 157 fonts, out of 8000000 for 9000
+ 743450 words of font info for 156 fonts, out of 8000000 for 9000
  1141 hyphenation exceptions out of 8191
- 75i,9n,79p,841b,578s stack positions out of 10000i,1000n,20000p,200000b,200000s
+ 75i,9n,79p,841b,528s stack positions out of 10000i,1000n,20000p,200000b,200000s
 <C:/Users/triet/AppData/Local/Programs/MiKTeX/fonts/type1/public/amsfonts/cm/
 cmex10.pfb><C:/Users/triet/AppData/Local/Programs/MiKTeX/fonts/type1/public/ams
 fonts/cm/cmmi10.pfb><C:/Users/triet/AppData/Local/Programs/MiKTeX/fonts/type1/p
@@ -564,9 +564,9 @@ ype1/urw/courier/ucrr8a.pfb><C:/Users/triet/AppData/Local/Programs/MiKTeX/fonts
 /type1/urw/times/utmbi8a.pfb><C:/Users/triet/AppData/Local/Programs/MiKTeX/font
 s/type1/urw/times/utmr8a.pfb><C:/Users/triet/AppData/Local/Programs/MiKTeX/font
 s/type1/urw/times/utmri8a.pfb>
-Output written on main.pdf (6 pages, 548242 bytes).
+Output written on main.pdf (6 pages, 548324 bytes).
 PDF statistics:
- 311 PDF objects out of 1000 (max. 8388607)
- 63 named destinations out of 1000 (max. 500000)
+ 307 PDF objects out of 1000 (max. 8388607)
+ 59 named destinations out of 1000 (max. 500000)
  235 words of extra memory for PDF output out of 10000 (max. 10000000)
 
