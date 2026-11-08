@@ -1,0 +1,21 @@
+# LaTeX build files
+*.aux
+*.log
+*.out
+*.synctex.gz
+*.toc
+*.nav
+*.snm
+*.vrb
+*.bbl
+*.blg
+
+# Python cache
+__pycache__/
+*.pyc
+
+# VS Code / OS
+.vscode/*
+!.vscode/settings.json
+.DS_Store
+Thumbs.db

@@ -23,5 +23,6 @@
       "name": "pdflatex twice",
       "tools": ["pdflatex", "pdflatex"]
     }
-  ]
+  ],
+  "r.lsp.promptToInstall": false
 }
