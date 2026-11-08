@@ -165,6 +165,8 @@ In classical set theory, crisp sets restrict membership to binary values, meanin
 Conversely, a fuzzy set introduces a continuum of membership grades ranging from 0 to 1, effectively capturing the ambiguity of natural language \cite[pp.~338--339]{zadeh1965}. 
 It is critical to distinguish a fuzzy membership grade from probability: membership quantifies the degree of belonging to a vaguely defined set (e.g., the concept of a "hot" room), whereas probability measures the likelihood of an event occurring \cite[pp.~339--340]{zadeh1965}.
 
+A linguistic variable uses words to describe its values, such as Cool, Warm, and Hot for temperature, with each label represented by a fuzzy set.
+
 \subsection{Membership Functions and Fuzzy Operations}
 Fuzzy sets are characterized by membership functions, which map numerical inputs to their corresponding membership grades. 
 This model utilizes both triangular and trapezoidal membership functions to cover the universe of discourse. 
@@ -363,7 +365,7 @@ We evaluate both systems on five representative input pairs agreed upon with tea
 % Owner: Vo-Khang-Duy Pham. Agree on one controlled change with Thuan.
 \subsection{Sensitivity-Study Protocol}
 \label{sec:sensitivity-method}
-To investigate system sensitivity, we modify a single membership function parameter while keeping all other variables, rules, and defuzzification settings identical. The original upper temperature boundary $A_3$ (Hot) parameterized as $[25, 35, 40, 40]^\circ\text{C}$ is adjusted to:
+To investigate system sensitivity, we modify one membership function while keeping all other variables, rules, and defuzzification settings identical. The original upper temperature boundary $A_3$ (Hot) parameterized as $[25, 35, 40, 40]^\circ\text{C}$ is adjusted to:
 \begin{equation}
 A_3^{\mathrm{mod}} = [20, 30, 40, 40]^\circ\text{C}.
 \end{equation}
@@ -396,7 +398,7 @@ Table~\ref{tab:comparison} presents the comparative evaluation of the determinis
 The results highlight key behavioral distinctions between crisp and fuzzy control:
 \begin{itemize}
 \item In Case 1 $(10^\circ\text{C}, 20\%)$, only Rule 1 fires ($\mu_{A_1}=1, \mu_{B_1}=1 \implies C_1$). The fuzzy centroid yields $17.78\%$ due to the trapezoidal shape of $C_1$, which smoothly ramps down rather than clamping to an arbitrary $15.00\%$.
-\item In Case 2 $(20^\circ\text{C}, 60\%)$ and Case 3 $(25^\circ\text{C}, 50\%)$, both crisp and fuzzy systems yield exactly $50.00\%$, demonstrating that the fuzzy rule base aligns with expected median comfort requirements.
+\item In Case 2 $(20^\circ\text{C}, 60\%)$ and Case 3 $(25^\circ\text{C}, 50\%)$, both crisp and fuzzy systems yield exactly $50.00\%$, showing that the fuzzy model matches the baseline command in these two cases.
 \item In Cases 4 and 5, the crisp controller jumps discontinuously to $85.00\%$, whereas the fuzzy system produces $81.21\%$ and $82.22\%$, reflecting the centroid of the trapezoid $C_3$ on the discrete grid. Most importantly, fuzzy control avoids abrupt step changes around thresholds.
 \end{itemize}
 
@@ -418,7 +420,7 @@ The fuzzy model successfully covers the entire input domain ($[0, 40]^\circ\text
 
 When overlapping regions activate multiple rules with different consequents (conflicts), the maximum aggregation operator evaluates them concurrently. As demonstrated in Case 2 (Table \ref{tab:comparison}), inputs at the boundaries of Cool/Warm and Normal/Wet activate rules suggesting Slow, Medium, and Fast commands simultaneously. The maximum operator creates a combined envelope representing a compromise between these conflicting heuristics. However, max aggregation only reflects the most dominant truth values and does not inherently weight the density of firing rules; three weakly firing rules will not overpower one strongly firing rule.
 
-The sensitivity study (Case 3) highlights the model's responsiveness to parameter changes. Shifting the $A_3$ (Hot) membership boundary lowered the activation threshold for high-speed cooling, smoothly increasing the centroid output from $50.00\%$ to $67.50\%$. Unlike crisp thresholds, which cause abrupt step changes, this parameter shift demonstrated that fuzzy logic provides a graduated response, smoothly transitioning the fan speed to adapt to heightened thermal sensitivity. Finally, it must be noted that the discrete centroid grid resolution (11 points) slightly bounds extreme outputs, preventing the centroid from reaching exactly $0\%$ or $100\%$.
+The sensitivity study (Case 3) highlights the model's responsiveness to parameter changes. Shifting the $A_3$ (Hot) membership boundary lowered the activation threshold for the Fast consequent, increasing the centroid output from $50.00\%$ to $67.50\%$. This comparison shows the effect of the chosen boundary shift, but does not establish how smoothly the output changes as the boundary varies. Finally, the Slow and Fast output sets spread membership over a range of command values, so their centroids lie inside the output domain rather than at exactly $0\%$ or $100\%$. The discrete centroid grid resolution (11 points) also affects the calculated values, as discussed in Section~\ref{sec:limitations}.
 
 % Owner: Vo-Khang-Duy Pham.
 \subsection{Limitations and Applicability}
@@ -456,6 +458,10 @@ or the continuous centroid would help quantify that effect.
 \label{sec:conclusion}
 The statement ``temperature is high'' determines a fan-speed recommendation
 only after its membership function and associated rules are specified.
+Membership expresses how strongly an input belongs to a linguistic
+category, rather than the probability of an event. The recommender uses
+three fuzzy sets per variable and nine rules to map temperature and
+humidity to a fan-speed command.
 In the proposed Mamdani model, temperature and humidity membership grades
 set rule firing strengths; clipped consequents are combined by maximum
 aggregation, and a discrete centroid converts the combined output into
