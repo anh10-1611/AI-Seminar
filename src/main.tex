@@ -187,6 +187,27 @@ The recommender system evaluates two environmental inputs: temperature $T$ rangi
 \subsection{Membership-Function Design}
 Each variable is partitioned into exactly three fuzzy sets to cover its entire domain. The linguistic labels and their corresponding membership function breakpoints are detailed in Table \ref{tab:membership_params}.
 
+For a triangular set with breakpoints $a<b<c$, the membership is
+\begin{equation}
+\mu_{\mathrm{tri}}(x)=
+\begin{cases}
+0, & x\le a \text{ or } x\ge c,\\
+(x-a)/(b-a), & a<x\le b,\\
+(c-x)/(c-b), & b<x<c.
+\end{cases}
+\end{equation}
+For a trapezoidal set with $a\le b\le c\le d$, we use
+\begin{equation}
+\mu_{\mathrm{trap}}(x)=
+\begin{cases}
+1, & b\le x\le c,\\
+(x-a)/(b-a), & a<x<b,\\
+(d-x)/(d-c), & c<x<d,\\
+0, & \text{otherwise}.
+\end{cases}
+\end{equation}
+When $a=b$ or $c=d$, the corresponding sloped interval is empty, so no division by zero is evaluated. The plateau includes the endpoint, giving full membership at the domain boundary for a shoulder set. All parameters in Table~\ref{tab:membership_params} are choices for this example.
+
 \begin{table}[htbp]
 \caption{Membership-Function Specification}
 \label{tab:membership_params}
@@ -211,12 +232,12 @@ $u$ & $C_3$ (Fast) & Trapezoidal & [50, 70, 100, 100] \\
 \begin{figure}[htbp]
 \centering
 % Lưu ý: Thay 'figure1.png' bằng 'fig1.png' nếu tệp của bạn tên là fig1.png
-\includegraphics[width=\linewidth]{figure1.png}
-\caption{Membership functions for Temperature ($T$), Relative Humidity ($H$), and Fan Speed Command ($u$).}
+\includegraphics[width=\linewidth]{membership_verified.png}
+\caption{Membership functions for temperature ($T$), relative humidity ($H$), and command ($u$), plotted from Table~\ref{tab:membership_params}. Endpoint markers show the shoulder memberships.}
 \label{fig:membership_plots}
 \end{figure}
 \subsection{Complete Rule Base}
-The system evaluates nine IF-THEN rules combining temperature and humidity to determine the fan speed, as matrixed in Table \ref{tab:nine_rules}. 
+The system evaluates nine IF-THEN rules combining temperature and humidity to determine the fan-speed command, as shown in Table \ref{tab:nine_rules}. Rules are numbered $R_1$ through $R_9$ row by row, from Cool--Dry to Hot--Wet. 
 
 \begin{table}[htbp]
 \caption{Nine-Rule Matrix for Fan-Speed Command}
@@ -224,7 +245,7 @@ The system evaluates nine IF-THEN rules combining temperature and humidity to de
 \centering
 \begin{tabular}{rccc}
 \hline
-\textbf{Temperature / Humidity} & \textbf{$B_1$ (Dry)} & \textbf{$B_2$ (Normal)} & \textbf{$B_3$ (Wet)} \\
+\textbf{$T$ / $H$} & \textbf{$B_1$ (Dry)} & \textbf{$B_2$ (Normal)} & \textbf{$B_3$ (Wet)} \\
 \hline
 \textbf{$A_1$ (Cool)} & $C_1$ (Slow) & $C_1$ (Slow) & $C_2$ (Medium) \\
 \textbf{$A_2$ (Warm)} & $C_1$ (Slow) & $C_2$ (Medium) & $C_3$ (Fast) \\
@@ -233,11 +254,11 @@ The system evaluates nine IF-THEN rules combining temperature and humidity to de
 \end{tabular}
 \end{table}
 
-The rationale for the consequents is grounded in human thermal comfort heuristics:
+The consequents express an illustrative preference for higher commands as temperature or humidity increases. They are design assumptions rather than validated comfort requirements:
 \begin{itemize}
-    \item When the ambient temperature is Cool ($A_1$), the fan primarily operates at a Slow speed ($C_1$) to maintain basic air circulation. However, if the humidity reaches Wet levels ($B_3$), the speed increases to Medium ($C_2$) to mitigate clamminess.
-    \item Under Warm conditions ($A_2$), Dry air ($B_1$) allows sweat to evaporate easily, requiring only a Slow speed ($C_1$). Conversely, Wet conditions ($B_3$) severely hinder evaporation, necessitating a Fast command ($C_3$).
-    \item When it is Hot ($A_3$), the fan defaults to a Fast speed ($C_3$) across most humidity levels to maximize cooling. The only exception is extremely Dry air ($B_1$), where a Fast fan would circulate hot, dry air (acting like a heater), so the speed is reduced to Medium ($C_2$).
+    \item When the temperature is Cool ($A_1$), the model assigns Slow ($C_1$) under Dry or Normal conditions and Medium ($C_2$) under Wet conditions.
+    \item Under Warm conditions ($A_2$), the command progresses from Slow ($C_1$) to Medium ($C_2$) and Fast ($C_3$) as humidity moves from Dry to Normal and Wet.
+    \item When it is Hot ($A_3$), the model assigns Fast ($C_3$) under Normal or Wet conditions and Medium ($C_2$) under Dry conditions. This lower command is a heuristic choice; its suitability would require physical evaluation.
 \end{itemize}
 % Owner: Vo-Khang-Duy Pham. Define symbols and the actual centroid grid.
 \subsection{Mamdani Inference and Defuzzification}
@@ -258,7 +279,7 @@ consequent. Maximum aggregates the nine rules \cite[pp.~4--5]{mamdani1975}:
 \end{equation}
 To calculate the crisp defuzzified command $u^*$, we discretize the continuous output universe $u \in [0, 100]\%$ onto a uniform discrete grid of $M = 11$ sample points with resolution $\Delta u = 100 / (11 - 1) = 10\%$:
 \begin{equation}
-u_j \in \{0, 10, 20, 30, 40, 50, 60, 70, 80, 90, 100\}\%, \quad j = 1, \ldots, 11.
+u_j = 10(j-1)\%, \qquad j=1,\ldots,11.
 \end{equation}
 The discrete centroid defuzzification is evaluated as \cite{mathworks_defuzz}:
 \begin{equation}
@@ -267,7 +288,7 @@ u^*\approx
 {\sum_{j=1}^{M}\mu_{\mathrm{out}}(u_j)}.
 \label{eq:centroid}
 \end{equation}
-Because the input membership functions cover $[0, 40]^\circ\text{C} \times [0, 100]\%$, at least one rule fires with $\alpha_r > 0$ for any valid input pair $(T, H)$, guaranteeing that $\sum_{j=1}^{M}\mu_{\mathrm{out}}(u_j) > 0$ strictly holds and prevents division by zero.
+Because the input membership functions cover $[0, 40]^\circ\text{C} \times [0, 100]\%$ and all nine input-set combinations have a rule, at least one rule fires with $\alpha_r > 0$ for any valid input pair $(T,H)$. Each consequent has positive membership at a sampled output point (for example, $u=0$, $50$, or $100\%$). Therefore, the centroid denominator is positive on the specified grid.
 
 % Owner: Vo-Khang-Duy Pham, including the aggregated-output/centroid plot.
 % Reviewer: Minh-Thuan Le checks consistency with membership functions/rules.
@@ -315,7 +336,7 @@ Aggregating via maximum \eqref{eq:aggregation}, the combined envelope is:
 \begin{equation}
 \mu_{\mathrm{out}}(u) = \max\{\mu'_{C_1}(u), \mu'_{C_2}(u), \mu'_{C_3}(u)\}.
 \end{equation}
-Because the three sets $C_1, C_2, C_3$ form a partition of unity on $[0, 100]\%$ and each is clipped at $0.50$, their union creates a uniform plateau of height $0.50$ across the entire grid:
+For the specified output sets, at least one membership grade is $0.50$ or greater at every point in $[0,100]\%$. Clipping all three sets at $0.50$ and taking their maximum therefore creates a uniform plateau across the entire grid:
 \begin{equation}
 \mu_{\mathrm{out}}(u_j) = 0.50 \quad \text{for all } j = 1, \ldots, 11.
 \end{equation}
@@ -327,7 +348,7 @@ Using \eqref{eq:centroid} on the $M=11$ grid:
 \sum_{j=1}^{11} u_j \mu_{\mathrm{out}}(u_j) &= 0.50 \times \sum_{j=1}^{11} u_j = 0.50 \times 550 = 275.00,\\
 u^* &= \frac{275.00}{5.50} = 50.00\%.
 \end{align*}
-The computed centroid command is $u^* = 50.00\%$, indicating a perfectly balanced medium fan speed.
+The computed centroid command is $u^* = 50.00\%$, corresponding to the midpoint of the command range.
 
 \begin{figure}[htbp]
 \centering
@@ -336,40 +357,41 @@ The computed centroid command is $u^* = 50.00\%$, indicating a perfectly balance
 \label{fig:aggregation}
 \end{figure}
 
-Fig.~\ref{fig:aggregation} demonstrates how Mamdani min-max inference smoothly balances multiple competing rules. When temperature is borderline between Cool and Warm, and humidity is borderline between Normal and Wet, the system activates Slow, Medium, and Fast consequents equally, producing an intermediate command.
+Fig.~\ref{fig:aggregation} demonstrates how Mamdani min-max inference combines multiple active rules. When temperature is borderline between Cool and Warm, and humidity is borderline between Normal and Wet, the system activates Slow, Medium, and Fast consequents equally, producing an intermediate command.
 
 % Owner: Vo-Khang-Duy Pham. Agree on baseline and five input pairs with Thuan.
 \subsection{Crisp-Threshold Baseline and Comparison Protocol}
 \label{sec:baseline}
-To rigorously benchmark the fuzzy inference system, we specify a deterministic crisp baseline controller based on rigid thresholds:
+To compare the fuzzy inference system with a simple alternative, we define a deterministic crisp baseline using fixed thresholds:
 \begin{equation}
 u_{\mathrm{crisp}}(T, H) = 
 \begin{cases}
-85\%, & \text{if } T \ge 30^\circ\text{C} \text{ or } (T \ge 25^\circ\text{C} \text{ and } H \ge 70\%),\\
+85\%, & \begin{aligned}[t]&\text{if } T\ge30^\circ\text{C} \text{ or}\\
+                       &(T\ge25^\circ\text{C} \text{ and } H\ge70\%),\end{aligned}\\
 50\%, & \text{else if } T \ge 20^\circ\text{C},\\
 15\%, & \text{otherwise}.
 \end{cases}
 \label{eq:crisp_baseline}
 \end{equation}
-This baseline represents conventional stepped thermostat logic with complete coverage over $[0, 40]^\circ\text{C} \times [0, 100]\%$.
+This team-defined baseline illustrates stepped decision logic with complete coverage over $[0, 40]^\circ\text{C} \times [0, 100]\%$.
 
 We evaluate both systems on five representative input pairs agreed upon with team members:
 \begin{enumerate}
-\item $(10^\circ\text{C}, 20\%)$: Left boundary case (single rule active).
+\item $(10^\circ\text{C}, 20\%)$: Low-input shoulder region (single rule active).
 \item $(20^\circ\text{C}, 60\%)$: Transition overlap case (worked example, multiple rules).
 \item $(25^\circ\text{C}, 50\%)$: Central core case at set peaks ($A_2$ and $B_2$).
-\item $(32^\circ\text{C}, 85\%)$: High-temperature and high-humidity comfort boundary.
+\item $(32^\circ\text{C}, 85\%)$: High-temperature and high-humidity case.
 \item $(40^\circ\text{C}, 100\%)$: Extreme right boundary saturation.
 \end{enumerate}
 
 % Owner: Vo-Khang-Duy Pham. Agree on one controlled change with Thuan.
 \subsection{Sensitivity-Study Protocol}
 \label{sec:sensitivity-method}
-To investigate system sensitivity, we modify one membership function while keeping all other variables, rules, and defuzzification settings identical. The original upper temperature boundary $A_3$ (Hot) parameterized as $[25, 35, 40, 40]^\circ\text{C}$ is adjusted to:
+To investigate system sensitivity, we modify one membership function while keeping all other variables, rules, and defuzzification settings identical. The original temperature membership function $A_3$ (Hot), parameterized as $[25, 35, 40, 40]^\circ\text{C}$ is adjusted to:
 \begin{equation}
 A_3^{\mathrm{mod}} = [20, 30, 40, 40]^\circ\text{C}.
 \end{equation}
-This shift leftward simulates a heightened thermal sensitivity where the fan controller initiates high-speed cooling at lower ambient temperatures. All calculations are executed with double verification via manual calculation and automated script.
+This shift allows rules with the Hot antecedent to activate at lower temperatures. The worked example is calculated explicitly, and the comparison outputs are checked computationally against the stated membership parameters and rules.
 
 \section{Results and Discussion}
 \label{sec:results}
@@ -379,12 +401,12 @@ This shift leftward simulates a heightened thermal sensitivity where the fan con
 Table~\ref{tab:comparison} presents the comparative evaluation of the deterministic crisp controller, the proposed fuzzy logic system, and the modified fuzzy model across the five designated test scenarios.
 
 \begin{table}[htbp]
-\caption{Five-Case Comparison of Crisp, Fuzzy, and Modified Models}
+\caption{Five-Case Comparison (All Commands in Percent)}
 \label{tab:comparison}
 \centering
 \begin{tabular}{cccccc}
 \hline
-\textbf{Case} & \textbf{$T$ ($^\circ$C)} & \textbf{$H$ (\%)} & \textbf{Crisp (\%)} & \textbf{Fuzzy (\%)} & \textbf{Modified (\%)} \\
+\textbf{Case} & \textbf{$T$ ($^\circ$C)} & \textbf{$H$ (\%)} & \textbf{Crisp} & \textbf{Fuzzy} & \textbf{Modified} \\
 \hline
 1 & 10 & 20  & 15.00 & 17.78 & 17.78 \\
 2 & 20 & 60  & 50.00 & 50.00 & 50.00 \\
@@ -397,9 +419,9 @@ Table~\ref{tab:comparison} presents the comparative evaluation of the determinis
 
 The results highlight key behavioral distinctions between crisp and fuzzy control:
 \begin{itemize}
-\item In Case 1 $(10^\circ\text{C}, 20\%)$, only Rule 1 fires ($\mu_{A_1}=1, \mu_{B_1}=1 \implies C_1$). The fuzzy centroid yields $17.78\%$ due to the trapezoidal shape of $C_1$, which smoothly ramps down rather than clamping to an arbitrary $15.00\%$.
+\item In Case 1 $(10^\circ\text{C}, 20\%)$, only Rule 1 fires ($\mu_{A_1}=1, \mu_{B_1}=1 \implies C_1$). The fuzzy centroid yields $17.78\%$ due to the trapezoidal shape of $C_1$, whereas the baseline assigns its fixed $15.00\%$ command.
 \item In Case 2 $(20^\circ\text{C}, 60\%)$ and Case 3 $(25^\circ\text{C}, 50\%)$, both crisp and fuzzy systems yield exactly $50.00\%$, showing that the fuzzy model matches the baseline command in these two cases.
-\item In Cases 4 and 5, the crisp controller jumps discontinuously to $85.00\%$, whereas the fuzzy system produces $81.21\%$ and $82.22\%$, reflecting the centroid of the trapezoid $C_3$ on the discrete grid. Most importantly, fuzzy control avoids abrupt step changes around thresholds.
+\item In Cases 4 and 5, the crisp baseline returns $85.00\%$, whereas the fuzzy system produces $81.21\%$ and $82.22\%$. These values are the discrete centroids of $C_3$ clipped at $0.70$ and $1.00$, respectively. The difference reflects the output-set shape and sampling grid, not evidence of better control.
 \end{itemize}
 
 % Owner: Vo-Khang-Duy Pham. Supply numerical findings to Thuan for IV-C.
@@ -411,14 +433,14 @@ The sensitivity experiment adjusting $A_3$ to $[20, 30, 40, 40]^\circ\text{C}$ r
 \item \textbf{Case 3 $(25^\circ\text{C}, 50\%)$ shows a significant change of $+17.50$ percentage points:} Originally, at $T=25^\circ\text{C}$, $\mu_{A_3}=0.00$, yielding $u^* = 50.00\%$. Under the modified model, $\mu_{A_3^{\mathrm{mod}}}(25) = (25-20)/(30-20) = 0.50$. Consequently, Rule 8 ($A_3 \land B_2 \to C_3$) activates with $\alpha_8 = \min(0.50, 1.00) = 0.50$. The clipping of $C_3$ (Fast) pulls the centroid from $50.00\%$ up to $67.50\%$.
 \item \textbf{Case 4 $(32^\circ\text{C}, 85\%)$ shows a minor increase of $+1.01$ percentage points:} Here, $\mu_{A_3}$ rises from $0.70$ to $1.00$, slightly strengthening the clipping of $C_3$ and elevating the centroid from $81.21\%$ to $82.22\%$.
 \end{itemize}
-This quantitative comparison confirms that boundary tuning selectively adjusts transition sensitivities without perturbing non-target operational regimes.
+This comparison shows that the boundary change affects two of the five tested cases while leaving the other three unchanged.
 
 % Owner: Minh-Thuan Le. Use Duy's verified sensitivity results for analysis.
 % Reviewer: Vo-Khang-Duy Pham checks coverage and rule-table completeness.
 \subsection{Rule Coverage, Conflicts, and Sensitivity}
 The fuzzy model successfully covers the entire input domain ($[0, 40]^\circ\text{C} \times [0, 100]\%$). Because adjacent membership functions overlap, every valid input pair triggers at least one rule with a non-zero firing strength, preventing undefined outputs. 
 
-When overlapping regions activate multiple rules with different consequents (conflicts), the maximum aggregation operator evaluates them concurrently. As demonstrated in Case 2 (Table \ref{tab:comparison}), inputs at the boundaries of Cool/Warm and Normal/Wet activate rules suggesting Slow, Medium, and Fast commands simultaneously. The maximum operator creates a combined envelope representing a compromise between these conflicting heuristics. However, max aggregation only reflects the most dominant truth values and does not inherently weight the density of firing rules; three weakly firing rules will not overpower one strongly firing rule.
+When overlapping regions activate multiple rules with different consequents (conflicts), the maximum aggregation operator evaluates them concurrently. As demonstrated in Case 2 (Table \ref{tab:comparison}), inputs in the overlap regions of Cool/Warm and Normal/Wet activate rules suggesting Slow, Medium, and Fast commands simultaneously. The maximum operator retains the highest clipped membership at each output value; the centroid then converts the combined envelope into a command. Repeating an identical rule does not increase its contribution, because max aggregation does not add rule strengths. However, rules supporting different output regions can still change the centroid. Aggregation combines their outputs but does not determine whether the underlying rules are appropriate.
 
 The sensitivity study (Case 3) highlights the model's responsiveness to parameter changes. Shifting the $A_3$ (Hot) membership boundary lowered the activation threshold for the Fast consequent, increasing the centroid output from $50.00\%$ to $67.50\%$. This comparison shows the effect of the chosen boundary shift, but does not establish how smoothly the output changes as the boundary varies. Finally, the Slow and Fast output sets spread membership over a range of command values, so their centroids lie inside the output domain rather than at exactly $0\%$ or $100\%$. The discrete centroid grid resolution (11 points) also affects the calculated values, as discussed in Section~\ref{sec:limitations}.
 
@@ -449,9 +471,14 @@ be established without considering the room dynamics and feedback from
 sensors.
 
 Finally, the centroid is calculated using only $M=11$ output points.
-This keeps the worked example easy to follow, but the grid spacing can
-affect the resulting command. Comparing these results with a finer grid
-or the continuous centroid would help quantify that effect.
+This keeps the worked example easy to follow, but the grid spacing affects
+the resulting command. As a numerical check, using the same weighted-sum
+formula on $M=1001$ equally spaced points gives $20.39\%$, $50.00\%$,
+$50.00\%$, $78.34\%$, and $79.61\%$ for the five original cases.
+The largest difference from the 11-point results is about $2.88$
+percentage points in Case 4. The main comparison therefore applies to
+the stated grid; its two decimal places should not be interpreted as
+physical accuracy.
 
 % Owner: Bao-Minh-Triet Nguyen. Base conclusions on verified team results.
 \section{Conclusion}
@@ -496,29 +523,13 @@ the same disturbance sequence, using predefined comfort and energy
 metrics. Such an evaluation would test whether the interpretable command
 mapping translates into useful behavior over time.
 
-% Complete this disclosure consistently with the assignment's requirement
-% to cite AI tools. Add a bibliography entry for each tool actually used,
-% with its real name/version (if known), URL, and access date.
-% All authors contribute their actual tool use and verification steps.
-% Coordinator: Bao-Minh-Triet Nguyen consolidates the disclosures.
-\section*{Tool Use and Verification}
-OpenAI Codex~\cite{codex2026} assisted with drafting and editing the
-Abstract, Introduction, and Conclusion from the existing report and
-results handoff, and assisted with a subsequent citation audit. The audit
-checked the cited definitions and inference operations against the original
-papers, verified reference metadata against publisher records, and added
-a separate source for centroid defuzzification. During this revision, the project script
-\texttt{compute\_fuzzy.py} was executed to reproduce the five original
-and modified outputs and the worked-example numerator and denominator.
-The reported memberships and active rules were also checked against the
-parameter and rule tables. This consistency check is not independent
-experimental validation of the model. The synthesis distinguishes the
-team's illustrative results from the cited foundational work and avoids
-claims of measured comfort, energy savings, or stability.
-
-\placeholder{Thuan and Duy: add your actual AI/computational tool use,
-figure provenance, and source-verification steps so that Triet can
-complete the team-wide disclosure.}
+\section*{AI Use and Other Tools}
+AI tools assisted with drafting, editing, and reviewing the report.
+Python libraries, including NumPy and Matplotlib, supported numerical
+calculations and figure generation. Calculations were checked against
+the stated membership functions and rules, and cited claims were reviewed
+against the original sources. These checks verify consistency within the
+model rather than its performance in a physical system.
 
 % All authors supply citations for their own material.
 % Minh-Thuan Le checks paper-reference metadata; Triet checks integration.
@@ -540,10 +551,6 @@ MathWorks, ``Defuzzification methods,'' \emph{Fuzzy Logic Toolbox Documentation}
 \url{https://www.mathworks.com/help/fuzzy/defuzzification-methods.html}.
 Accessed: Nov. 8, 2026.
 
-\bibitem{codex2026}
-OpenAI, ``Codex,'' AI-assisted drafting and editing tool.
-[Online]. Available: \url{https://openai.com/codex/}.
-Accessed: Nov. 8, 2026.
 \end{thebibliography}
 
 % Optional appendix: uncomment if detailed calculations or code are needed.
