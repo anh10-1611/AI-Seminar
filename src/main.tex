@@ -45,15 +45,15 @@
 \IEEEauthorblockA{\textit{VNU-HCM}\\
 \textit{University of Science}\\
 Ho Chi Minh City, Vietnam\\
-\mbox{Student ID: [Student ID]}\\
-triet.nguyen@example.com}
+\mbox{Student ID: 24125047}\\
+nbmtriet2427@apcs.fitus.edu.vn}
 \and
 \IEEEauthorblockN{\makebox[0.30\textwidth][c]{Minh-Thuan Le}}
 \IEEEauthorblockA{\textit{VNU-HCM}\\
 \textit{University of Science}\\
 Ho Chi Minh City, Vietnam\\
-\mbox{Student ID: [Student ID]}\\
-thuan.le@example.com}
+\mbox{Student ID: 24125105}\\
+thuan.le@apcs.fitus.edu.vn}
 \and
 \IEEEauthorblockN{\makebox[0.30\textwidth][c]{Vo-Khang-Duy Pham}}
 \IEEEauthorblockA{\textit{VNU-HCM}\\
@@ -67,10 +67,22 @@ phamvokhangduy@gmail.com}
 
 % Owner: Bao-Minh-Triet Nguyen. Write after the results are verified.
 \begin{abstract}
-\assignment{Bao-Minh-Triet Nguyen. Write after the results are verified.}
-\placeholder{Summarize the problem, the fuzzy fan-speed recommender,
-the worked example, the crisp-baseline comparison, and the main findings
-and limitations. Write this last; do not claim results before calculating them.}
+Fuzzy logic offers a way to translate everyday descriptions, such as
+``temperature is high,'' into numerical decisions while preserving the
+gradual boundaries of linguistic concepts. This paper reviews the
+foundations of fuzzy sets and Mamdani inference and illustrates their
+application through a fan-speed recommender driven by temperature and
+relative humidity. It explains how membership functions represent
+linguistic conditions, how IF--THEN rules combine those conditions, and
+how aggregation and centroid defuzzification produce a single command.
+A complete worked example connects these concepts to a reproducible
+calculation. Comparison with a crisp-threshold baseline and an examination
+of membership-function sensitivity show how design choices shape the
+recommendations. The discussion considers rule coverage, competing
+outputs, and the limitations of the model. Overall, the paper presents
+fuzzy inference as an interpretable framework for making decisions from
+graded linguistic descriptions, while emphasizing that its behavior
+depends on the chosen memberships and rules. 
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -78,46 +90,72 @@ fuzzy sets, linguistic rules, Mamdani inference, centroid defuzzification,
 fan-speed recommendation
 \end{IEEEkeywords}
 
-\section*{Team Assignments}
-\begin{itemize}
-\item \textbf{Bao-Minh-Triet Nguyen:} Abstract, Introduction, Conclusion,
-and final report integration.
-\item \textbf{Minh-Thuan Le:} Background and Paper Review; variables and
-assumptions; membership functions, parameter table, and plots; nine-rule
-table; rule coverage, conflicts, and sensitivity discussion; paper references.
-\item \textbf{Vo-Khang-Duy Pham:} Inference equations and manual worked
-example; aggregated-output and centroid plot; crisp baseline; five-case
-comparison; sensitivity experiment and results; limitations.
-\end{itemize}
-\noindent\textbf{Handoff and review:} Thuan supplies membership parameters
-and all nine rules first. Thuan and Duy agree on the five input pairs,
-crisp baseline, uniform centroid grid, and one rule or membership-boundary
-change. Duy calculates the outputs; both cross-check coverage and
-calculations. Triet then finalizes the Abstract and Conclusion.
-
-\noindent\textbf{Shared work:} Each author supplies citations and records
-actual tool use and verification. Thuan checks paper-reference metadata;
-Duy checks numerical consistency; Triet consolidates disclosures and
-checks final formatting and length.
-
 % Owner: Bao-Minh-Triet Nguyen (all subsections).
 \section{Introduction}
 \label{sec:introduction}
-\assignment{Bao-Minh-Triet Nguyen (all subsections).}
 \subsection{Motivation and Problem Statement}
-\placeholder{Introduce decisions described by linguistic terms and the
-guiding question: How can ``temperature is high'' determine fan speed?
-Explain why temperature and relative humidity are useful inputs.}
+Instructions such as ``increase the fan speed when the room is hot'' are
+easy to express but incomplete as numerical decision rules. A designer
+must specify what qualifies as hot, how that description overlaps with
+warm, and how strongly each condition should influence the output.
+A crisp threshold gives a clear decision boundary, but crossing that
+boundary can abruptly switch the command even when the measured input
+changes only slightly. Fuzzy sets provide a way to represent gradual
+membership in such linguistic categories~\cite{zadeh1965}.
+
+The guiding question of this report is: \emph{How can ``temperature is
+high'' determine fan speed?} We address it through a transparent sequence
+of fuzzification, rule evaluation, output aggregation, and defuzzification.
+The linguistic-rule approach connects the fuzzy-set representation to
+the control framework studied by Mamdani and Assilian~\cite{mamdani1975}.
+The fan example, membership parameters, and evaluation cases in this
+report are team-designed illustrations rather than results reproduced
+from those papers.
+
+Temperature describes the thermal condition used by the rules, while
+relative humidity supplies a second environmental input so that the
+recommendation need not depend on temperature alone. For example, the
+rule base can assign different commands to Warm--Dry and Warm--Wet
+conditions. These choices express a qualitative design policy; they are
+not a calibrated model of human comfort. The resulting command is a
+percentage recommendation, not a measurement of rotational speed,
+airflow, or electrical power.
 
 \subsection{Objectives and Scope}
-\placeholder{State the objectives: explain fuzzy concepts, design a
-two-input recommender, demonstrate inference, compare against crisp
-thresholds, and assess sensitivity. Identify this as a static mapping
-from sensor inputs to a command; hardware and programming are optional.}
+The first objective is to explain fuzzy membership, linguistic variables,
+and the distinction between graded membership and probability. 
+
+The second is to specify a reproducible two-input recommender over
+$T\in[0,40]^\circ\text{C}$ and $H\in[0,100]\%$, with output
+$u\in[0,100]\%$. Three sets per variable and a complete nine-rule table
+make the design small enough to inspect while allowing several rules
+to contribute to the same decision.
+
+The third objective is to trace one multiple-rule calculation from input
+memberships to the final centroid, stating the output grid and checking
+that its denominator is positive. 
+
+The fourth is to compare five selected
+input pairs with an explicitly defined crisp-threshold baseline and to
+recalculate them after changing one membership function. This comparison
+shows how the two decision policies differ and where the chosen parameter
+change matters. Without measured target commands or a comfort objective,
+agreement with, or deviation from, the baseline is not an accuracy score.
+
+The scope is a static mapping $(T,H)\mapsto u^*$ evaluated at individual
+input pairs. It includes no physical fan, room dynamics, temporal feedback,
+or energy measurement. Computation supports reproducibility of the
+inference arithmetic; it does not substitute for experimental validation.
+Consequently, the report evaluates the behavior and interpretability of
+the specified rules rather than the performance of an installed controller.
 
 \subsection{Report Organization}
-\placeholder{Briefly describe the background, method and worked example,
-results and discussion, and conclusion sections.}
+Section II reviews fuzzy-set concepts and the two foundational papers.
+Section III specifies the variables, membership functions, rule base,
+inference procedure, complete worked example, and comparison protocols.
+Section IV presents the five-case results and sensitivity experiment,
+followed by discussion of coverage, competing rules, and applicability.
+Section V answers the guiding question and identifies a concrete extension.
 
 % Owner: Minh-Thuan Le (all subsections and supporting paper citations).
 \section{BACKGROUND AND PAPER REVIEW}
@@ -392,10 +430,41 @@ While fuzzy logic provides continuous and intuitive mapping, several fundamental
 % Owner: Bao-Minh-Triet Nguyen. Base conclusions on verified team results.
 \section{Conclusion}
 \label{sec:conclusion}
-\assignment{Bao-Minh-Triet Nguyen. Base conclusions on verified team results.}
-\placeholder{Answer the guiding question, summarize the verified worked
-example and comparison findings, state the main limitation, and propose
-one concrete extension. Do not introduce new results.}
+The statement ``temperature is high'' determines a fan-speed recommendation
+only after its membership function and associated rules are specified.
+In the proposed Mamdani model, temperature and humidity membership grades
+set rule firing strengths; clipped consequents are combined by maximum
+aggregation, and a discrete centroid converts the combined output into
+one command. This provides an inspectable numerical interpretation of
+linguistic instructions, including cases in which several descriptions
+apply simultaneously.
+
+The worked example at $(20^\circ\text{C},60\%)$ demonstrates the complete
+process: four rules fire at $0.50$, the aggregated membership equals
+$0.50$ at every output-grid point, and the centroid is
+$275.00/5.50=50.00\%$. In the five-case comparison, the fuzzy recommender
+matches the crisp baseline in two cases and produces different commands
+in the other three. The differences reflect the specified output sets
+and aggregation procedure; they do not by themselves demonstrate better
+control performance.
+
+The sensitivity experiment also shows why membership parameters must be
+reported explicitly. Shifting Hot from $[25,35,40,40]$ to
+$[20,30,40,40]$ raises the command at $(25^\circ\text{C},50\%)$ from
+$50.00\%$ to $67.50\%$, an increase of $17.50$ percentage points.
+At $(32^\circ\text{C},85\%)$, the increase is approximately $1.01$
+percentage points, while the other three evaluated cases are unchanged.
+Thus, the same parameter adjustment has markedly different effects
+across the tested conditions.
+
+The principal limitation is that this is a static, heuristically designed
+recommender. Its five evaluation cases and discrete centroid calculation
+do not establish comfort improvements, energy savings, or closed-loop
+stability. A concrete next step is to connect the rule base to a simulated
+room-and-fan dynamic model and compare it with the crisp baseline under
+the same disturbance sequence, using predefined comfort and energy
+metrics. Such an evaluation would test whether the interpretable command
+mapping translates into useful behavior over time.
 
 % Complete this disclosure consistently with the assignment's requirement
 % to cite AI tools. Add a bibliography entry for each tool actually used,
@@ -403,10 +472,20 @@ one concrete extension. Do not introduce new results.}
 % All authors contribute their actual tool use and verification steps.
 % Coordinator: Bao-Minh-Triet Nguyen consolidates the disclosures.
 \section*{Tool Use and Verification}
-\assignment{All authors contribute; Bao-Minh-Triet Nguyen consolidates.}
-\placeholder{Identify any AI or computational tools actually used and
-their role. Describe independent verification of calculations, claims,
-and source citations. Credit externally sourced figures and tables.}
+OpenAI Codex~\cite{codex2026} assisted with drafting and editing the
+Abstract, Introduction, and Conclusion from the existing report and
+results handoff. During this revision, the project script
+\texttt{compute\_fuzzy.py} was executed to reproduce the five original
+and modified outputs and the worked-example numerator and denominator.
+The reported memberships and active rules were also checked against the
+parameter and rule tables. This consistency check is not independent
+experimental validation of the model. The synthesis distinguishes the
+team's illustrative results from the cited foundational work and avoids
+claims of measured comfort, energy savings, or stability.
+
+\placeholder{Thuan and Duy: add your actual AI/computational tool use,
+figure provenance, and source-verification steps so that Triet can
+complete the team-wide disclosure.}
 
 % All authors supply citations for their own material.
 % Minh-Thuan Le checks paper-reference metadata; Triet checks integration.
@@ -421,6 +500,11 @@ E. H. Mamdani and S. Assilian, ``An experiment in linguistic synthesis
 with a fuzzy logic controller,'' \emph{International Journal of
 Man-Machine Studies}, vol. 7, no. 1, pp. 1--13, 1975,
 doi: \href{https://doi.org/10.1016/S0020-7373(75)80002-2}{10.1016/S0020-7373(75)80002-2}.
+
+\bibitem{codex2026}
+OpenAI, ``Codex,'' AI-assisted drafting and editing tool.
+[Online]. Available: \url{https://openai.com/codex/}.
+Accessed: Nov. 7, 2026.
 \end{thebibliography}
 
 % Optional appendix: uncomment if detailed calculations or code are needed.
