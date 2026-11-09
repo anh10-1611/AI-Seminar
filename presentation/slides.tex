@@ -13,21 +13,22 @@
 \usepackage{booktabs}
 \usepackage{tikz}
 
-% Custom Colors & Setup
+% Custom Colors & Clean Setup
 \definecolor{primaryblue}{RGB}{24, 76, 120}
 \definecolor{accentorange}{RGB}{218, 105, 34}
+\definecolor{softgreen}{RGB}{34, 139, 34}
 \setbeamercolor{palette primary}{bg=primaryblue,fg=white}
 \setbeamercolor{structure}{fg=primaryblue}
 \setbeamercolor{title}{bg=primaryblue,fg=white}
 
-% Information
+% Presentation Information
 \title[Fuzzy Logic \& Mamdani Inference]{Fuzzy Logic and Mamdani Inference}
 \subtitle{Making Decisions with Linguistic Rules: Smart Fan Speed Control}
 \author[Triet, Thuan, Duy]{%
   \texorpdfstring{
     \begin{tabular}{ccc}
       \textbf{Bao-Minh-Triet Nguyen} & \textbf{Minh-Thuan Le} & \textbf{Vo-Khang-Duy Pham} \\
-      {\small ID: 24125047} & {\small ID: 24125105} & {\small ID: 24125098}
+      {\small ID: 24125047 \textit{(Presenter)}} & {\small ID: 24125105} & {\small ID: 24125098}
     \end{tabular}%
   }{Bao-Minh-Triet Nguyen, Minh-Thuan Le, Vo-Khang-Duy Pham}
 }
@@ -36,265 +37,356 @@
 
 \begin{document}
 
+% ==========================================================
 % Slide 1: Title
+% ==========================================================
 \begin{frame}
   \titlepage
 \end{frame}
 
-% Slide 2: Outline
-\begin{frame}{Agenda}
-  \tableofcontents
-\end{frame}
-
 % ==========================================================
-\section{Motivation \& Problem Formulation}
+% Slide 2: Motivation & Guiding Question
 % ==========================================================
-
-\begin{frame}{Motivation: Why Fuzzy Logic?}
-  \begin{columns}[T]
-    \begin{column}{0.5\textwidth}
-      \textbf{Traditional Crisp Logic (Boolean)}
-      \begin{itemize}
-        \item Strict boundaries: $0$ or $1$, True or False.
-        \item Example: "Hot" if $T \ge 30^\circ\text{C}$.
-        \item $29.9^\circ\text{C} \implies$ Fan OFF; $30.0^\circ\text{C} \implies$ Fan 100\%.
-        \item Chattering, abrupt changes, poor comfort.
-      \end{itemize}
-    \end{column}
-    \begin{column}{0.5\textwidth}
-      \textbf{Fuzzy Logic (Zadeh, 1965)}
-      \begin{itemize}
-        \item Degrees of truth $\mu \in [0, 1]$.
-        \item Captures human linguistic nuances: \textit{"Warm", "Humid", "Moderate"}.
-        \item Smooth, continuous control transitions.
-        \item Robust against noisy, imperfect sensor data.
-      \end{itemize}
-    \end{column}
-  \end{columns}
-  
-  \vspace{0.4cm}
-  \begin{block}{Project Objective}
-    Design a complete Mamdani Fuzzy Inference System (FIS) to control fan speed ($u$) based on Temperature ($T$) and Relative Humidity ($H$).
+\begin{frame}{Motivation \& The Guiding Question}
+  \begin{block}{Guiding Question}
+    \textit{``How can a qualitative statement like `temperature is high' determine a precise fan speed?''}
   \end{block}
-\end{frame}
-
-\begin{frame}{System Architecture \& State Space}
-  \begin{columns}[c]
+  
+  \vspace{0.2cm}
+  \begin{columns}[T]
     \begin{column}{0.48\textwidth}
-      {\small
-      \textbf{Input/Output Specifications:}
-      \begin{itemize}\setlength{\itemsep}{2pt}
-        \item \textbf{Input 1 - Temperature ($T$):}
-          \begin{itemize}
-            \item Domain: $[0, 40]^\circ\text{C}$
-            \item Terms: Cool ($A_1$), Warm ($A_2$), Hot ($A_3$)
-          \end{itemize}
-        \item \textbf{Input 2 - Humidity ($H$):}
-          \begin{itemize}
-            \item Domain: $[0, 100]\%$
-            \item Terms: Dry ($B_1$), Normal ($B_2$), Wet ($B_3$)
-          \end{itemize}
-        \item \textbf{Output - Fan Speed ($u$):}
-          \begin{itemize}
-            \item Domain: $[0, 100]\%$
-            \item Terms: Slow ($C_1$), Med ($C_2$), Fast ($C_3$)
-          \end{itemize}
+      \textbf{Crisp Logic (Boolean):}
+      \begin{itemize}
+        \item Only 2 states: 0 or 1, ON or OFF.
+        \item Rule: Fan ON if $T \ge 30^\circ\text{C}$.
+        \item $29.9^\circ\text{C} \to$ OFF; $30.0^\circ\text{C} \to$ 100\% ON.
+        \item \textbf{Problem:} Rapid ON/OFF switching (chattering) wears out the motor.
       \end{itemize}
-      }
     \end{column}
-    \begin{column}{0.52\textwidth}
-      \centering
-      \includegraphics[height=0.72\textheight,keepaspectratio]{../src/figure1.png}
-      
-      \vspace{0.1cm}
-      {\tiny \textit{Triangular and trapezoidal membership functions ($T, H, u$).}}
+    
+    \begin{column}{0.48\textwidth}
+      \textbf{Fuzzy Logic Solution:}
+      \begin{itemize}
+        \item Continuous membership: $\mu \in [0, 1]$.
+        \item Handles human words: \textit{``Warm'', ``Wet''}.
+        \item Smooth speed transitions.
+        \item Robust against small sensor noise.
+      \end{itemize}
     \end{column}
   \end{columns}
 \end{frame}
 
 % ==========================================================
-\section{Theoretical Foundations}
+% Slide 3: Background: Fuzzy Sets vs. Probability
 % ==========================================================
-
-\begin{frame}{Mamdani Inference Mathematics}
-  The Mamdani Fuzzy Inference pipeline operates in 4 distinct stages:
-  
-  \begin{enumerate}
-    \item \textbf{Fuzzification:} Evaluate membership degrees $\mu_{A_r}(T)$ and $\mu_{B_r}(H)$ for raw crisp readings.
-    \item \textbf{Rule Firing Strength (Conjunction via Minimum):}
-      $$\alpha_r = \min\left( \mu_{A_r}(T), \, \mu_{B_r}(H) \right)$$
-    \item \textbf{Implication \& Aggregation (Clipping \& Disjunction via Maximum):}
-      $$\mu_{C'_r}(u) = \min\left( \alpha_r, \, \mu_{C_r}(u) \right), \qquad \mu_{\mathrm{out}}(u) = \max_{r=1..9} \mu_{C'_r}(u)$$
-    \item \textbf{Centroid Defuzzification ($M=11$ discrete points):}
-      $$u^* \approx \frac{\sum_{i=1}^M u_i \cdot \mu_{\mathrm{out}}(u_i)}{\sum_{i=1}^M \mu_{\mathrm{out}}(u_i)}, \quad u_i \in \{0, 10, \dots, 100\}$$
-  \end{enumerate}
+\begin{frame}{Foundations: Literature \& Key Distinction}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \textbf{Foundational Papers:}
+      \begin{itemize}
+        \item \textbf{Zadeh (1965):}
+          \begin{itemize}
+            \item Introduced fuzzy sets.
+            \item Replaced sharp boundaries with graded membership $\mu \in [0, 1]$.
+          \end{itemize}
+        \item \textbf{Mamdani \& Assilian (1975):}
+          \begin{itemize}
+            \item First used fuzzy rules to control a dynamic plant (steam engine).
+            \item Translated human operator heuristics into automatic control actions.
+          \end{itemize}
+      \end{itemize}
+    \end{column}
+    
+    \begin{column}{0.48\textwidth}
+      \textbf{Fuzzy Membership $\neq$ Probability:}
+      \begin{itemize}
+        \item \textbf{Membership Grade ($\mu$):}
+          \begin{itemize}
+            \item Degree of belonging to a vague concept.
+            \item $\mu_{\text{Warm}}(20^\circ\text{C}) = 0.5$ means 20$^\circ$C is partially warm.
+          \end{itemize}
+        \item \textbf{Probability ($P$):}
+          \begin{itemize}
+            \item Likelihood of an uncertain event.
+            \item $P(\text{Rain}) = 0.5$ means a 50\% chance of rain tomorrow.
+          \end{itemize}
+      \end{itemize}
+    \end{column}
+  \end{columns}
 \end{frame}
 
-\begin{frame}{Linguistic Rule Base ($3 \times 3$ Matrix)}
-  \begin{center}
-    \textbf{Matrix of 9 Linguistic Control Rules}
-    \vspace{0.2cm}
+% ==========================================================
+% Slide 4: System Architecture & Membership Functions
+% ==========================================================
+\begin{frame}{System Variables \& Membership Functions}
+  \begin{columns}[c]
+    \begin{column}{0.46\textwidth}
+      \textbf{Input/Output Setup:}
+      \begin{itemize}\setlength{\itemsep}{3pt}
+        \item \textbf{Temp $T \in [0, 40]^\circ\text{C}$:}
+          \begin{itemize}
+            \item Cool ($A_1$), Warm ($A_2$), Hot ($A_3$)
+          \end{itemize}
+        \item \textbf{Humidity $H \in [0, 100]\%$:}
+          \begin{itemize}
+            \item Dry ($B_1$), Normal ($B_2$), Wet ($B_3$)
+          \end{itemize}
+        \item \textbf{Fan Speed $u \in [0, 100]\%$:}
+          \begin{itemize}
+            \item Slow ($C_1$), Med ($C_2$), Fast ($C_3$)
+          \end{itemize}
+      \end{itemize}
+      
+      \vspace{0.2cm}
+      \textbf{Design Geometry:}
+      \begin{itemize}
+        \item \textit{Trapezoids at borders:} Full saturation (1.0) at extreme values.
+        \item \textit{Triangles in middle:} Smooth, linear interpolation.
+      \end{itemize}
+    \end{column}
     
+    \begin{column}{0.54\textwidth}
+      \centering
+      \includegraphics[height=0.74\textheight,keepaspectratio]{../src/figure1.png}
+    \end{column}
+  \end{columns}
+\end{frame}
+
+% ==========================================================
+% Slide 5: The 3x3 Rule Base
+% ==========================================================
+\begin{frame}{The $3 \times 3$ Linguistic Rule Matrix}
+  \begin{center}
+    \small
     \begin{tabular}{l|ccc}
       \toprule
       \textbf{Temp $\backslash$ Humidity} & \textbf{Dry ($B_1$)} & \textbf{Normal ($B_2$)} & \textbf{Wet ($B_3$)} \\
       \midrule
-      \textbf{Cool ($A_1$)} & $R_1$: Slow ($C_1$) & $R_2$: Slow ($C_1$) & $R_3$: Medium ($C_2$) \\
-      \textbf{Warm ($A_2$)} & $R_4$: Slow ($C_1$) & $R_5$: Medium ($C_2$) & $R_6$: Fast ($C_3$) \\
-      \textbf{Hot ($A_3$)}  & $R_7$: Medium ($C_2$) & $R_8$: Fast ($C_3$) & $R_9$: Fast ($C_3$) \\
+      \textbf{Cool ($A_1$)} & $R_1$: Slow ($C_1$) & $R_2$: Slow ($C_1$) & $R_3$: Med ($C_2$) \\
+      \textbf{Warm ($A_2$)} & $R_4$: Slow ($C_1$) & $R_5$: Med ($C_2$)  & $R_6$: Fast ($C_3$) \\
+      \textbf{Hot ($A_3$)}  & $R_7$: Med ($C_2$)  & $R_8$: Fast ($C_3$) & $R_9$: Fast ($C_3$) \\
       \bottomrule
     \end{tabular}
   \end{center}
-
-  \begin{itemize}
-    \item \textbf{Monotonicity:} Fan speed monotonically increases as Temperature or Humidity increases.
-    \item \textbf{Completeness:} Every cell in the input Cartesian product space is assigned a valid consequence.
-    \item \textbf{Physical Intuition:} Warm + Wet requires strong ventilation ($R_6 \implies$ Fast); Cool + Dry requires gentle airflow ($R_1 \implies$ Slow).
-  \end{itemize}
+  
+  \vspace{0.2cm}
+  \textbf{Three Key Design Properties:}
+  \begin{enumerate}\setlength{\itemsep}{4pt}
+    \item \textbf{Monotonicity:} As Temperature or Humidity rises, fan speed never decreases.
+    \item \textbf{Full Coverage:} Every possible input pair triggers at least one rule ($\sum \mu > 0$).
+    \item \textbf{Human Comfort:} High humidity stops sweat evaporation $\implies$ Warm + Wet triggers \textbf{Fast} ($R_6$) for active ventilation.
+  \end{enumerate}
 \end{frame}
 
 % ==========================================================
-\section{Step-by-Step Worked Example}
+% Slide 6: Mamdani Inference Pipeline
 % ==========================================================
+\begin{frame}{Mamdani Inference: 4-Step Pipeline}
+  \begin{enumerate}\setlength{\itemsep}{8pt}
+    \item \textbf{Fuzzification:}
+      Map sensor readings $T$ and $H$ to membership grades $\mu_{A_r}(T)$ and $\mu_{B_r}(H)$.
+      
+    \item \textbf{Rule Strength (Conjunction via Minimum):}
+      $$\alpha_r = \min\left( \mu_{A_r}(T), \, \mu_{B_r}(H) \right)$$
+      
+    \item \textbf{Clip \& Aggregate (Disjunction via Maximum):}
+      $$\mu_{\text{out}}(u) = \max_{r=1..9} \left\{ \min\left( \alpha_r, \, \mu_{C_r}(u) \right) \right\}$$
+      
+    \item \textbf{Discrete Centroid Defuzzification ($M=11$ points):}
+      $$u^* \approx \frac{\sum_{i=1}^{11} u_i \cdot \mu_{\text{out}}(u_i)}{\sum_{i=1}^{11} \mu_{\text{out}}(u_i)}, \quad u_i \in \{0, 10, 20, \dots, 100\}$$
+  \end{enumerate}
+\end{frame}
 
-\begin{frame}{Worked Example: $T = 20^\circ\text{C}, H = 60\%$}
+% ==========================================================
+% Slide 7: Worked Example: Fuzzification & Rule Firing
+% ==========================================================
+\begin{frame}{Worked Example: Case 2 ($T = 20^\circ\text{C}, H = 60\%$)}
   \begin{columns}[T]
-    \begin{column}{0.5\textwidth}
-      \textbf{Step 1: Fuzzification}
+    \begin{column}{0.48\textwidth}
+      \textbf{Step 1: Fuzzify Inputs}
       \begin{itemize}
-        \item Temperature $T = 20^\circ\text{C}$:
+        \item \textbf{Temperature $T = 20^\circ\text{C}$:}
           $$\mu_{\text{Cool}}(20) = \frac{25-20}{10} = \mathbf{0.50}$$
           $$\mu_{\text{Warm}}(20) = \frac{20-15}{10} = \mathbf{0.50}$$
           $$\mu_{\text{Hot}}(20) = 0.00$$
-        \item Humidity $H = 60\%$:
+        \item \textbf{Humidity $H = 60\%$:}
           $$\mu_{\text{Dry}}(60) = 0.00$$
           $$\mu_{\text{Normal}}(60) = \frac{70-60}{20} = \mathbf{0.50}$$
           $$\mu_{\text{Wet}}(60) = \frac{60-50}{20} = \mathbf{0.50}$$
       \end{itemize}
     \end{column}
-    \begin{column}{0.5\textwidth}
-      \textbf{Step 2: Rule Evaluation}
-      Only 4 rules fire with non-zero activation:
+    
+    \begin{column}{0.52\textwidth}
+      \textbf{Step 2: Evaluate 9 Rules}
       \begin{itemize}
-        \item $R_2$: IF $A_1 \wedge B_2$ THEN $C_1 \implies \alpha_2 = \min(0.5, 0.5) = \mathbf{0.50}$
-        \item $R_3$: IF $A_1 \wedge B_3$ THEN $C_2 \implies \alpha_3 = \min(0.5, 0.5) = \mathbf{0.50}$
-        \item $R_5$: IF $A_2 \wedge B_2$ THEN $C_2 \implies \alpha_5 = \min(0.5, 0.5) = \mathbf{0.50}$
-        \item $R_6$: IF $A_2 \wedge B_3$ THEN $C_3 \implies \alpha_6 = \min(0.5, 0.5) = \mathbf{0.50}$
+        \item Exactly \textbf{4 rules fire} with strength $0.50$:
+          \begin{itemize}\setlength{\itemsep}{3pt}
+            \item $R_2$ (Cool $\land$ Normal) $\to$ Slow ($C_1$): $\alpha_2 = \mathbf{0.50}$
+            \item $R_3$ (Cool $\land$ Wet) $\to$ Med ($C_2$): $\alpha_3 = \mathbf{0.50}$
+            \item $R_5$ (Warm $\land$ Normal) $\to$ Med ($C_2$): $\alpha_5 = \mathbf{0.50}$
+            \item $R_6$ (Warm $\land$ Wet) $\to$ Fast ($C_3$): $\alpha_6 = \mathbf{0.50}$
+          \end{itemize}
+        \item Other 5 rules evaluate to $0.00$.
       \end{itemize}
-      \textit{All 3 output sets ($C_1, C_2, C_3$) clipped at height 0.50!}
+      
+      \vspace{0.2cm}
+      \textit{Consequence: All 3 sets ($C_1, C_2, C_3$) are clipped at height 0.50.}
     \end{column}
   \end{columns}
 \end{frame}
 
-\begin{frame}{Worked Example: Aggregation \& Centroid Calculation}
+% ==========================================================
+% Slide 8: Worked Example: Defuzzification
+% ==========================================================
+\begin{frame}{Worked Example: Aggregation \& Centroid}
   \begin{columns}[c]
     \begin{column}{0.48\textwidth}
       \centering
       \includegraphics[width=\linewidth]{../src/fig2.png}
+      
+      \vspace{0.1cm}
+      {\tiny \textit{Envelope $\mu_{\text{out}}(u)$ is flat at $0.50$ across $[0, 100]\%$.}}
     \end{column}
+    
     \begin{column}{0.52\textwidth}
       \textbf{Centroid Calculation ($M=11$):}
       \begin{itemize}
-        \item Grid points: $u_i \in \{0, 10, 20, \dots, 100\}$
-        \item Because all three sets clip at $0.50$ and span $[0, 100]$, the aggregated envelope is flat: $\mu_{\text{out}}(u_i) = 0.50, \, \forall i$.
+        \item Grid: $u_i \in \{0, 10, 20, \dots, 100\}\%$
+        \item Height at all grid points: $\mu_{\text{out}}(u_i) = 0.50$
       \end{itemize}
+      
+      \vspace{0.2cm}
       $$\text{Numerator} = \sum_{i=1}^{11} u_i \cdot 0.50 = 0.50 \times 550 = 275.00$$
-      $$\text{Denominator} = \sum_{i=1}^{11} 0.50 = 11 \times 0.50 = 5.50$$
+      $$\text{Denominator} = \sum_{i=1}^{11} 0.50 = 11 \times 0.50 = \mathbf{5.50 > 0}$$
+      
+      \vspace{0.2cm}
       $$\mathbf{u^* = \frac{275.00}{5.50} = 50.00\%}$$
+      \textit{Symmetric inputs produce a balanced 50\% speed!}
     \end{column}
   \end{columns}
 \end{frame}
 
 % ==========================================================
-\section{Comparative Evaluation \& Sensitivity Analysis}
+% Slide 9: Comparative Evaluation: Fuzzy vs. Crisp Baseline
 % ==========================================================
-
-\begin{frame}{Comparison: Fuzzy Inference vs. Crisp Baseline}
-  \textbf{Crisp Baseline Formula:} Piecewise multilinear interpolation of rule centres.
+\begin{frame}{Comparison: Fuzzy vs. Crisp Threshold Baseline}
+  \begin{center}
+    \small
+    \begin{tabular}{ccccccc}
+      \toprule
+      \textbf{Case} & \textbf{Temp ($^\circ$C)} & \textbf{Hum (\%)} & \textbf{Crisp (\%)} & \textbf{Fuzzy (\%)} & \textbf{Shifted $A_3$ (\%)} & \textbf{Diff ($\Delta$)} \\
+      \midrule
+      \textbf{1} & 10 & 20 & 15.00\% & \textbf{17.78\%} & 17.78\% & 0.00\% \\
+      \textbf{2} & 20 & 60 & 50.00\% & \textbf{50.00\%} & 50.00\% & 0.00\% \\
+      \textbf{3} & 25 & 50 & 50.00\% & \textbf{50.00\%} & \textbf{67.50\%} & \textbf{+17.50\%} \\
+      \textbf{4} & 32 & 85 & 85.00\% & \textbf{81.21\%} & \textbf{82.22\%} & +1.01\% \\
+      \textbf{5} & 40 & 100 & 85.00\% & \textbf{82.22\%} & 82.22\% & 0.00\% \\
+      \bottomrule
+    \end{tabular}
+  \end{center}
   
-  \vspace{0.2cm}
-  \centering
-  \small
-  \begin{tabular}{ccccccc}
-    \toprule
-    \textbf{Case} & \textbf{Temp ($^\circ$C)} & \textbf{Hum (\%)} & \textbf{Crisp (\%)} & \textbf{Fuzzy (\%)} & \textbf{Shifted $A_3$ (\%)} & \textbf{Diff ($\Delta$)} \\
-    \midrule
-    \textbf{1} & 10 & 20 & 15.00\% & \textbf{17.78\%} & 17.78\% & 0.00\% \\
-    \textbf{2} & 20 & 60 & 50.00\% & \textbf{50.00\%} & 50.00\% & 0.00\% \\
-    \textbf{3} & 25 & 50 & 50.00\% & \textbf{50.00\%} & \textbf{67.50\%} & \textbf{+17.50\%} \\
-    \textbf{4} & 32 & 85 & 85.00\% & \textbf{81.21\%} & \textbf{82.22\%} & +1.01\% \\
-    \textbf{5} & 40 & 100 & 85.00\% & \textbf{82.22\%} & 82.22\% & 0.00\% \\
-    \bottomrule
-  \end{tabular}
   \vspace{0.3cm}
-
-  \raggedright
-  \textbf{Key Insights:}
+  \textbf{Key Takeaways:}
   \begin{itemize}
-    \item Fuzzy output avoids extreme clipping near borders (17.78\% vs 15.00\%, 82.22\% vs 85.00\%).
-    \item Defuzzification over trapezoids provides smooth non-linear inertia.
+    \item \textbf{Smooth at Extremes:} Fuzzy output avoids harsh clipping at borders ($17.78\%$ vs $15\%$, and $82.22\%$ vs $85\%$).
+    \item \textbf{Balanced in Center:} Both models agree at $50.00\%$ under balanced conditions (Case 2 \& Case 3).
+    \item \textbf{No Sudden Jumps:} Gradual membership eliminates abrupt step changes.
   \end{itemize}
 \end{frame}
 
-\begin{frame}{Sensitivity Analysis ($A_3^{\text{mod}}$ Shift)}
+% ==========================================================
+% Slide 10: Sensitivity Analysis
+% ==========================================================
+\begin{frame}{Sensitivity Analysis: Shifting `Hot' ($A_3^{\text{mod}}$)}
   \begin{columns}[T]
-    \begin{column}{0.5\textwidth}
+    \begin{column}{0.48\textwidth}
       \textbf{Parameter Modification:}
       \begin{itemize}
-        \item Original $A_3$ (Hot): $[25, 35, 40, 40]^\circ\text{C}$
+        \item Original $A_3$: $[25, 35, 40, 40]^\circ\text{C}$
         \item Shifted $A_3^{\text{mod}}$: $[20, 30, 40, 40]^\circ\text{C}$
-        \item Lowers temperature threshold for "Hot" by $5^\circ\text{C}$.
+        \item Lowers Hot threshold by $5^\circ\text{C}$.
       \end{itemize}
-      \vspace{0.3cm}
-      \textbf{Impact on Core Operating Range:}
+      
+      \vspace{0.2cm}
+      \textbf{Impact on Case 3 ($25^\circ\text{C}, 50\%$):}
       \begin{itemize}
-        \item In Case 3 ($25^\circ\text{C}, 50\%$):
-          \begin{itemize}
-            \item Previously: $\mu_{A_3}(25) = 0 \implies$ Only Med ($C_2$).
-            \item Now: $\mu_{A_3^{\text{mod}}}(25) = 0.50 \implies R_8$ triggers Fast ($C_3$).
-            \item Fan speed jumps from \textbf{50.00\%} to \textbf{67.50\%} ($+17.50\%$).
-          \end{itemize}
+        \item Before: $\mu_{A_3}(25) = 0 \implies$ Med ($C_2$).
+        \item After: $\mu_{A_3^{\text{mod}}}(25) = 0.50 \implies R_8$ fires Fast ($C_3$).
+        \item Output jumps: $\mathbf{50.00\% \to 67.50\%}$ ($\mathbf{+17.50\%}$).
       \end{itemize}
     \end{column}
-    \begin{column}{0.5\textwidth}
-      \begin{alertblock}{Sensitivity Takeaways}
-        \begin{itemize}
-          \item Boundary shifts in core operating points cause substantial changes, demonstrating that tuning membership parameters is critical.
-          \item Boundary cases (Case 1: Cold/Dry, Case 5: Max Hot/Wet) remain stable due to complete rule saturation.
-          \item System is sensitive where overlapping transitions occur, providing high tunability for energy saving vs. comfort.
-        \end{itemize}
-      \end{alertblock}
+    
+    \begin{column}{0.48\textwidth}
+      \textbf{Sensitivity Insights:}
+      \begin{itemize}
+        \item \textbf{Local Impact:} Cases 1, 2, and 5 show $0.00\%$ change because inputs fall outside the shifted range.
+        \item \textbf{High Tunability:} Adjusting membership slopes allows designers to make the controller more aggressive without rewriting rules.
+        \item \textbf{Documentation Importance:} Small parameter changes cause significant output shifts.
+      \end{itemize}
     \end{column}
   \end{columns}
 \end{frame}
 
 % ==========================================================
-\section{Conclusion \& Q\&A}
+% Slide 11: Critical Analysis: Strengths vs. Limitations
 % ==========================================================
+\begin{frame}{Critical Analysis: Strengths vs. Limitations}
+  \begin{columns}[T]
+    \begin{column}{0.48\textwidth}
+      \textbf{Strengths of the Model:}
+      \begin{itemize}
+        \item \textbf{Explainable:} Transparent IF-THEN rules replace black-box models.
+        \item \textbf{Smooth Control:} Eliminates relay wear and tear from chattering.
+        \item \textbf{Lightweight:} Centroid on $M=11$ points runs easily on simple microcontrollers.
+      \end{itemize}
+    \end{column}
+    
+    \begin{column}{0.48\textwidth}
+      \textbf{Crucial Limitations (Scope Boundary):}
+      \begin{itemize}
+        \item \textbf{Static Mapping:} Evaluates instant sensor pairs; does not model room heat dynamics or airflow over time.
+        \item \textbf{No Energy Claims:} Cannot claim energy savings without real fan motor power models ($P \propto \omega^3$).
+        \item \textbf{No Closed-Loop Stability:} Requires sensor feedback loops ($e, \Delta e$) to prove stability.
+        \item \textbf{Grid Resolution ($M=11$):} Minor offset ($\le 2.88\%$) vs continuous integration.
+      \end{itemize}
+    \end{column}
+  \end{columns}
+\end{frame}
 
-\begin{frame}{Summary and Strengths of Fuzzy Logic}
-  \begin{itemize}
-    \item \textbf{Linguistic Interpretability:} Transparent IF-THEN rules easily understood and maintained by domain engineers without differential equations.
-    \item \textbf{Smooth Transitions:} Eliminates bang-bang control oscillation, protecting actuator hardware and improving human thermal comfort.
-    \item \textbf{Design Flexibility:} Easily adapted by adjusting membership coordinates or introducing intermediate rules.
-    \item \textbf{Verified Implementation:} Discrete centroid defuzzification ($M=11$) provides deterministic, real-time computational feasibility on low-cost microcontrollers.
+% ==========================================================
+% Slide 12: Conclusion & Answer to Guiding Question
+% ==========================================================
+\begin{frame}{Conclusion}
+  \begin{block}{Answering the Guiding Question}
+    \textit{``Temperature is high''} determines fan speed through a structured, 4-step numerical pipeline: fuzzification, rule firing, max-aggregation, and centroid defuzzification.
+  \end{block}
+  
+  \vspace{0.3cm}
+  \textbf{Summary of Contributions:}
+  \begin{itemize}\setlength{\itemsep}{6pt}
+    \item Built a complete 2-input, 9-rule Mamdani Fuzzy System with guaranteed full coverage and positive centroid denominator ($5.50 > 0$).
+    \item Demonstrated smooth interpolation compared to a crisp threshold baseline.
+    \item Proved that membership tuning enables flexible calibration while respecting system limitations as a static decision support model.
   \end{itemize}
 \end{frame}
 
+% ==========================================================
+% Slide 13: Thank You & Q&A
+% ==========================================================
 \begin{frame}{Thank You for Your Attention!}
   \begin{center}
-    {\huge Questions \& Discussion}
+    {\huge \textbf{Questions \& Discussion}}
     
     \vspace{0.8cm}
     \textbf{Team Members:}
     \begin{itemize}
-      \item[] Bao-Minh-Triet Nguyen (24125047)
-      \item[] Minh-Thuan Le (24125105)
-      \item[] Vo-Khang-Duy Pham (24125098)
+      \item[] Bao-Minh-Triet Nguyen (ID: 24125047) -- \textit{Presenter}
+      \item[] Minh-Thuan Le (ID: 24125105)
+      \item[] Vo-Khang-Duy Pham (ID: 24125098)
     \end{itemize}
     
     \vspace{0.4cm}
-    \textit{CS420 -- Artificial Intelligence Seminar}
+    \textit{CS420 Seminar -- Topic S10\\Faculty of Information Technology, VNU-HCM US}
   \end{center}
 \end{frame}
 

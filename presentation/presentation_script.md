@@ -1,161 +1,213 @@
-# SEMINAR PRESENTATION SCRIPT (CS420 - TOPIC S10)
+# SOLO PRESENTATION SCRIPT (CS420 - TOPIC S10)
 **Topic:** Fuzzy Logic and Mamdani Inference: Making Decisions with Linguistic Rules  
 **Application:** Smart Fan Speed Control System  
-**Authors / Presenters:**
-- Bao-Minh-Triet Nguyen (Student ID: **24125047**)
-- Minh-Thuan Le (Student ID: **24125105**)
-- Vo-Khang-Duy Pham (Student ID: **24125098**)
+**Presenter:** Bao-Minh-Triet Nguyen (Student ID: **24125047**)  
+**Team Members:** Bao-Minh-Triet Nguyen, Minh-Thuan Le, Vo-Khang-Duy Pham  
+**Total Target Time:** ~13–14 minutes presentation + ~5 minutes Q&A  
 
 ---
 
-## Suggested Role Distribution
-- **Triet (Introduction & Conclusion):** Slides 1, 2, 3, 10, 11
-- **Thuan (Theoretical Foundations & Modeling):** Slides 4, 5, 6
-- **Duy (Step-by-Step Worked Example & Sensitivity/Empirical Analysis):** Slides 7, 8, 9
+## PRESENTATION OVERVIEW & PACING
+* **Part 1: Motivation & Theoretical Foundations (Slides 1–3):** ~3.0 minutes
+* **Part 2: Model Design & Architecture (Slides 4–6):** ~3.5 minutes
+* **Part 3: Worked Example & Experimental Analysis (Slides 7–10):** ~4.5 minutes
+* **Part 4: Critical Analysis, Limitations & Conclusion (Slides 11–13):** ~2.5 minutes
 
 ---
 
-## DETAILED SLIDE-BY-SLIDE SCRIPT
+## DETAILED SLIDE-BY-SLIDE SCRIPT (SPOKEN ENGLISH)
 
-### Slide 1: Title Page
-- **Presenter:** Triet
-- **Estimated Duration:** ~30 seconds
-- **Speech:**
-  > "Good morning/afternoon, Professor and fellow classmates! Welcome to our seminar presentation for Topic S10 in CS420: *'Fuzzy Logic and Mamdani Inference: Making Decisions with Linguistic Rules'*. Our team consists of three members: Bao-Minh-Triet Nguyen, Minh-Thuan Le, and Vo-Khang-Duy Pham. In this talk, we present both the theoretical principles and a practical engineering implementation: an automated, intelligent fan speed control system governed by environmental temperature and relative humidity."
-
----
-
-### Slide 2: Agenda
-- **Presenter:** Triet
-- **Estimated Duration:** ~30 seconds
-- **Speech:**
-  > "Our presentation is organized into five core sections:
-  > 1. Motivation and problem formulation: Why do we need fuzzy logic over traditional boolean logic?
-  > 2. Theoretical foundations of Mamdani fuzzy inference systems.
-  > 3. A complete, step-by-step worked example tracing an input state through fuzzification, aggregation, and defuzzification.
-  > 4. Comparative evaluation against a multilinear crisp baseline and a parametric sensitivity analysis.
-  > 5. Key takeaways, conclusions, and open Q&A."
+### Slide 1: Title
+* **Estimated Duration:** ~30 seconds
+* **Speech:**
+  > "Good morning, Professor and classmates. 
+  > My name is Bao-Minh-Triet Nguyen, and today I am presenting on behalf of our team—including Minh-Thuan Le, Vo-Khang-Duy Pham, and myself—on CS420 Seminar Topic S10: *'Fuzzy Logic and Mamdani Inference: Making Decisions with Linguistic Rules'*.
+  > In this talk, I will walk you through both the mathematical theory and an engineering demonstration: an intelligent fan speed controller that translates qualitative human words into precise, smooth control actions."
 
 ---
 
-### Slide 3: Motivation: Why Fuzzy Logic?
-- **Presenter:** Triet
-- **Estimated Duration:** ~1 minute 15 seconds
-- **Speech:**
-  > "Let us begin with the core motivation: why should we prefer fuzzy logic over classical crisp logic?
-  > In classical boolean logic, boundaries are sharp and rigid—statements are strictly True or False, 1 or 0. Suppose we establish a rule: 'Turn the fan to 100% if temperature is at least 30 degrees Celsius, otherwise turn it off.' If the room temperature hovers around 29.9 and 30.0 degrees, the actuator oscillates violently between on and off. This phenomenon—known as chattering—degrades motor hardware, consumes excessive energy, and causes acoustic discomfort.
-  > In 1965, Professor Lotfi Zadeh introduced fuzzy set theory, which generalizes characteristic functions to continuous membership degrees between 0 and 1. Humans reason naturally in qualitative terms: 'it feels warm', 'it is moderately humid'. Fuzzy logic enables computers to process these linguistic nuances, providing smooth, continuous, and robust control without requiring complex differential equations."
-
----
-
-### Slide 4: System Architecture & State Space
-- **Presenter:** Thuan
-- **Estimated Duration:** ~1 minute 30 seconds
-- **Speech:**
-  > "Thank you, Triet. I will now walk through the system architecture and state space design.
-  > Our fuzzy inference system takes two physical sensor inputs and yields one actuation command:
-  > - **Input 1 - Temperature ($T$):** Spanning $[0, 40]^\circ\text{C}$, partitioned into three linguistic terms: *Cool ($A_1$)*, *Warm ($A_2$)*, and *Hot ($A_3$)*.
-  > - **Input 2 - Relative Humidity ($H$):** Spanning $[0, 100]\%$, partitioned into *Dry ($B_1$)*, *Normal ($B_2$)*, and *Wet ($B_3$)*.
-  > - **Output - Fan Speed ($u$):** Spanning $[0, 100]\%$, partitioned into *Slow ($C_1$)*, *Medium ($C_2$)*, and *Fast ($C_3$)*.
+### Slide 2: Motivation & The Guiding Question
+* **Estimated Duration:** ~1 minute 15 seconds
+* **Speech:**
+  > "Let us start with our central guiding question: 
+  > *'How can a qualitative statement like `temperature is high` determine a precise fan speed?'*
   > 
-  > As illustrated in the figure, we adopt trapezoidal membership functions at the left and right boundaries to guarantee full saturation at extreme ambient conditions, and symmetric triangular functions in the central core region to produce smooth, linear interpolations."
+  > In traditional Boolean logic, things are strictly black and white—either 0 or 1, ON or OFF. 
+  > For example, imagine a crisp thermostat rule: *'Turn the fan ON if temperature is at least 30 degrees Celsius.'* If the room temperature hovers right around 29.9 and 30.0 degrees, the switch chatters rapidly back and forth between ON and OFF. This causes loud noise and quickly wears out the motor hardware.
+  > 
+  > In contrast, the real world is gradual. People do not feel heat like a digital switch—we say words like *'it feels warm'* or *'it is humid'*. 
+  > Fuzzy logic allows computers to understand these human linguistic nuances, delivering smooth, continuous speed transitions that naturally dampen small sensor fluctuations."
 
 ---
 
-### Slide 5: Theoretical Foundations of Mamdani Inference
-- **Presenter:** Thuan
-- **Estimated Duration:** ~1 minute 45 seconds
-- **Speech:**
-  > "The computational pipeline of Mamdani inference proceeds through four deterministic mathematical steps:
-  > 1. **Fuzzification:** We evaluate the membership degree of crisp sensor readings against the defined fuzzy sets, yielding $\mu_{A_r}(T)$ and $\mu_{B_r}(H) \in [0, 1]$.
-  > 2. **Rule Firing Strength (Conjunction via Minimum):** For each rule $r$, the linguistic antecedent connects conditions with `AND`. In fuzzy set theory, this translates to the standard t-norm minimum operator: $\alpha_r = \min(\mu_{A_r}(T), \mu_{B_r}(H))$.
-  > 3. **Consequent Clipping and Aggregation:** Each consequence set $\mu_{C_r}(u)$ is truncated at its firing strength $\alpha_r$. We then combine all nine clipped outputs using the s-norm maximum operator (disjunction `OR`), yielding a single aggregated polygon envelope $\mu_{\mathrm{out}}(u) = \max_r \mu'_{C_r}(u)$.
-  > 4. **Discrete Centroid Defuzzification:** To drive physical hardware, we compute the center of gravity over a uniform discrete grid of $M=11$ points, ranging from 0% to 100% in steps of 10%."
+### Slide 3: Foundations: Literature & Key Distinction
+* **Estimated Duration:** ~1 minute 15 seconds
+* **Speech:**
+  > "Our project builds upon two landmark milestones in artificial intelligence:
+  > 
+  > First, in 1965, Professor Lotfi Zadeh introduced Fuzzy Set Theory. He generalized binary logic into continuous membership degrees $\mu$, taking values anywhere from 0 to 1.
+  > 
+  > Ten years later, in 1975, Mamdani and Assilian showed that fuzzy rules could control a dynamic physical plant—specifically a steam engine—by translating human boiler-operator heuristics into min-max logic. In our seminar, we adapt Mamdani's framework to build a static fan-speed recommender.
+  > 
+  > An essential theoretical point that is often misunderstood: **Fuzzy Membership is NOT Probability**:
+  > - *Membership grade* represents the degree of belonging to a vague concept. When we say $\mu_{\text{Warm}}(20^\circ\text{C}) = 0.5$, it means 20 degrees is partially warm and partially cool.
+  > - In contrast, *Probability* describes the likelihood of an uncertain random event, such as a 50% chance of rain tomorrow. Here, there is no randomness—only linguistic vagueness."
 
 ---
 
-### Slide 6: Linguistic Rule Base ($3 \times 3$ Matrix)
-- **Presenter:** Thuan
-- **Estimated Duration:** ~1 minute 15 seconds
-- **Speech:**
-  > "Here we show our $3 \times 3$ linguistic rule matrix, containing nine structured rules.
-  > This rule base was crafted to guarantee three critical systems engineering criteria:
-  > - **Monotonicity:** As temperature or humidity increases, the recommended fan speed never decreases.
-  > - **Completeness:** Every possible coordinate in the input Cartesian space activates at least one rule with a positive firing degree, avoiding zero-denominator errors in defuzzification.
-  > - **Psychrometric Human Comfort:** For example, Rule 6 specifies: IF Temperature is Warm AND Humidity is Wet, THEN Fan Speed is Fast. High humidity impedes human sweat evaporation, creating thermal discomfort even before ambient temperature reaches the 'Hot' threshold. The rule base actively counteracts this."
+### Slide 4: System Variables & Membership Functions
+* **Estimated Duration:** ~1 minute 15 seconds
+* **Speech:**
+  > "Now, let us examine our system variables and membership functions.
+  > 
+  > We define a two-input, one-output system:
+  > - **Input 1 - Temperature ($T$):** Spanning 0 to 40 degrees Celsius, partitioned into *Cool ($A_1$)*, *Warm ($A_2$)*, and *Hot ($A_3$)*.
+  > - **Input 2 - Relative Humidity ($H$):** Spanning 0 to 100%, partitioned into *Dry ($B_1$)*, *Normal ($B_2$)*, and *Wet ($B_3$)*.
+  > - **Output - Fan Speed Command ($u$):** Spanning 0 to 100%, partitioned into *Slow ($C_1$)*, *Medium ($C_2$)*, and *Fast ($C_3$)*.
+  > 
+  > Looking at the graphs on the right:
+  > We choose trapezoidal shoulder functions at the outer boundaries so that extreme readings—such as below 15 degrees or above 35 degrees—saturate reliably at 1.0. 
+  > In the central region, we use symmetric triangular functions to provide smooth, linear interpolation."
 
 ---
 
-### Slide 7: Step-by-Step Worked Example ($T = 20^\circ\text{C}, H = 60\%$)
-- **Presenter:** Duy
-- **Estimated Duration:** ~2 minutes
-- **Speech:**
-  > "Thank you, Thuan. Next, I will demonstrate the exact numerical execution using our worked example: Case 2, where $T = 20^\circ\text{C}$ and $H = 60\%$.
-  > - **Step 1 - Fuzzification:**
-  >   + At $20^\circ\text{C}$, the point lies precisely at the midpoint between Cool and Warm: $\mu_{\text{Cool}}(20) = 0.50$ and $\mu_{\text{Warm}}(20) = 0.50$, while Hot is $0.00$.
-  >   + At $60\%$, humidity falls right on the intersection between Normal and Wet: $\mu_{\text{Normal}}(60) = 0.50$ and $\mu_{\text{Wet}}(60) = 0.50$, while Dry is $0.00$.
-  > - **Step 2 - Rule Evaluation:**
-  >   Only four rules out of nine produce a non-zero activation:
-  >   + Rule 2 (Cool $\wedge$ Normal $\rightarrow$ Slow): $\alpha_2 = \min(0.5, 0.5) = 0.50$.
-  >   + Rule 3 (Cool $\wedge$ Wet $\rightarrow$ Medium): $\alpha_3 = \min(0.5, 0.5) = 0.50$.
-  >   + Rule 5 (Warm $\wedge$ Normal $\rightarrow$ Medium): $\alpha_5 = \min(0.5, 0.5) = 0.50$.
-  >   + Rule 6 (Warm $\wedge$ Wet $\rightarrow$ Fast): $\alpha_6 = \min(0.5, 0.5) = 0.50$.
-  >   All other five rules evaluate to zero."
+### Slide 5: The $3 \times 3$ Linguistic Rule Matrix
+* **Estimated Duration:** ~1 minute 15 seconds
+* **Speech:**
+  > "Next is our rule base. Because we have three sets for Temperature and three for Humidity, the Cartesian product gives a complete $3 \times 3$ matrix of nine rules.
+  > 
+  > Our rule base was designed according to three fundamental engineering principles:
+  > 1. **Monotonicity:** As temperature or humidity increases, the fan speed never decreases.
+  > 2. **Full Coverage:** Every valid coordinate in the input space triggers at least one rule with positive membership ($\sum \mu > 0$). This guarantees the system never encounters an undefined state or a division-by-zero error.
+  > 3. **Physical Comfort:** Consider Rule 6: IF Temperature is Warm AND Humidity is Wet, THEN Fan Speed is Fast. High humidity prevents sweat from evaporating, making a room feel stuffy even before the thermometer hits 'Hot'. The rule actively addresses human thermal comfort."
 
 ---
 
-### Slide 8: Aggregation and Centroid Defuzzification
-- **Presenter:** Duy
-- **Estimated Duration:** ~1 minute 30 seconds
-- **Speech:**
-  > "Now, look at the figure on this slide. 
-  > Because the activated rules cover Slow, Medium, and Fast, and each set is clipped at height 0.50, their union spans the entire output universe $[0, 100]\%$.
-  > Consequently, the aggregated envelope $\mu_{\mathrm{out}}(u)$ forms a perfectly flat horizontal profile at height $0.50$ across all 11 evaluation points.
-  > When we evaluate the discrete centroid formula:
-  > - The numerator is the weighted sum: $\sum u_i \cdot 0.50 = 0.50 \times 550 = 275.00$.
-  > - The denominator is the total sum of heights: $11 \times 0.50 = 5.50$.
-  > - Dividing the two yields $u^* = 275.00 / 5.50 = \mathbf{50.00\%}$.
-  > This confirms the perfect mathematical symmetry of our membership functions and rule weights under balanced input conditions."
+### Slide 6: Mamdani Inference: 4-Step Pipeline
+* **Estimated Duration:** ~1 minute
+* **Speech:**
+  > "How does the system compute an actual fan speed from these inputs and rules? 
+  > The Mamdani pipeline runs in four deterministic mathematical steps:
+  > 
+  > 1. **Fuzzification:** We evaluate the raw sensor values on our membership curves to find membership grades $\mu_A(T)$ and $\mu_B(H)$.
+  > 2. **Rule Firing Strength:** For each rule, the antecedent connects conditions with `AND`. In fuzzy logic, `AND` is evaluated using the minimum operator: $\alpha_r = \min(\mu_{A_r}(T), \mu_{B_r}(H))$.
+  > 3. **Clipping & Aggregation:** Each consequence set is clipped at height $\alpha_r$. We then combine all active clipped sets using the maximum operator (`OR`), forming an overall envelope $\mu_{\text{out}}(u)$.
+  > 4. **Discrete Centroid Defuzzification:** Finally, to drive physical hardware, we compute the center of gravity over a uniform 11-point grid, ranging from 0% to 100% in steps of 10%."
 
 ---
 
-### Slide 9: Comparative Evaluation & Sensitivity Analysis
-- **Presenter:** Duy
-- **Estimated Duration:** ~2 minutes
-- **Speech:**
+### Slide 7: Worked Example: Case 2 ($T = 20^\circ\text{C}, H = 60\%$)
+* **Estimated Duration:** ~1 minute 15 seconds
+* **Speech:**
+  > "To verify the math by hand, let us trace an exact numerical worked example: Case 2, where Temperature is 20 degrees Celsius and Humidity is 60%.
+  > 
+  > - **In Step 1 (Fuzzification):**
+  >   - At 20 degrees, the temperature lies exactly halfway between Cool and Warm: $\mu_{\text{Cool}}(20) = 0.50$ and $\mu_{\text{Warm}}(20) = 0.50$, while Hot is 0.
+  >   - At 60% humidity, it lies halfway between Normal and Wet: $\mu_{\text{Normal}}(60) = 0.50$ and $\mu_{\text{Wet}}(60) = 0.50$, while Dry is 0.
+  > 
+  > - **In Step 2 (Rule Evaluation):**
+  >   Out of nine rules, exactly four fire with non-zero strength ($\alpha = 0.50$):
+  >   - Rule 2 (Cool + Normal) triggers Slow ($C_1$) at $\alpha_2 = 0.50$.
+  >   - Rule 3 (Cool + Wet) triggers Medium ($C_2$) at $\alpha_3 = 0.50$.
+  >   - Rule 5 (Warm + Normal) triggers Medium ($C_2$) at $\alpha_5 = 0.50$.
+  >   - Rule 6 (Warm + Wet) triggers Fast ($C_3$) at $\alpha_6 = 0.50$.
+  > 
+  > As a result, Slow, Medium, and Fast are all clipped at height 0.50."
+
+---
+
+### Slide 8: Worked Example: Aggregation & Centroid
+* **Estimated Duration:** ~1 minute 15 seconds
+* **Speech:**
+  > "Please look at the plot on the left.
+  > Because all three output sets are clipped at height 0.50 and their bases overlap across the entire output range $[0, 100]\%$, their maximum union forms a completely flat horizontal line at height 0.50.
+  > 
+  > Now, let us calculate the discrete centroid over our 11 sample points ($0, 10, 20, \dots, 100\%$):
+  > - The numerator is the weighted sum: $0.50 \times (0 + 10 + \dots + 100) = 0.50 \times 550 = 275.00$.
+  > - The denominator is the sum of heights: $11 \times 0.50 = 5.50$, which is strictly positive.
+  > - Dividing 275.00 by 5.50 gives exactly **$50.00\%$**.
+  > 
+  > This confirms the balanced mathematical symmetry of our design under midpoint conditions."
+
+---
+
+### Slide 9: Comparison: Fuzzy vs. Crisp Baseline
+* **Estimated Duration:** ~1 minute 15 seconds
+* **Speech:**
   > "We tested our model across five representative boundary and intermediate scenarios and compared them with a multilinear crisp baseline.
-  > Two major findings emerge:
-  > First, near the extreme margins (Case 1: cold/dry, Case 5: hot/wet), the crisp baseline clamps strictly to 15% and 85%, whereas the fuzzy system produces smooth saturation values of 17.78% and 82.22%, preventing harsh boundary discontinuities.
-  > Second, we performed a **Parametric Sensitivity Test**: we shifted the lower bound of the 'Hot' membership set ($A_3$) down by $5^\circ\text{C}$—from $25^\circ\text{C}$ to $20^\circ\text{C}$ ($A_3^{\text{mod}}$).
-  > In Case 3 ($25^\circ\text{C}, 50\%$), previously only the Medium set fired ($u^* = 50.00\%$). With the shifted threshold, Rule 8 triggers Fast at $\alpha=0.50$, surging the fan speed to **67.50%**—a net increase of $+17.50\%$.
-  > This proves that tuning fuzzy set slopes allows control engineers to deliberately emphasize energy savings or user comfort without altering any rule logic."
+  > 
+  > From the results in the table, three key insights emerge:
+  > 1. **Smooth Boundary Inertia:** At extreme conditions—Case 1 (Cold/Dry) and Case 5 (Hot/Wet)—the crisp baseline clamps strictly to 15% and 85%. The fuzzy recommender outputs 17.78% and 82.22%, preventing abrupt saturation at the borders.
+  > 2. **Agreement in the Center:** Under balanced conditions—Case 2 and Case 3—both models agree on an intuitive 50.00% fan speed.
+  > 3. **Elimination of Steps:** Unlike crisp logic, fuzzy inference ensures continuous, smooth transitions across all intermediate operating points."
 
 ---
 
-### Slide 10: Summary and Strengths of Fuzzy Logic
-- **Presenter:** Triet
-- **Estimated Duration:** ~1 minute 15 seconds
-- **Speech:**
-  > "To synthesize our findings, the Mamdani Fuzzy Inference System demonstrates four definitive advantages:
-  > 1. **High Linguistic Interpretability:** Complex multi-variable control laws are encapsulated in transparent, plain-language IF-THEN rules that domain experts can audit without solving non-linear differential equations.
-  > 2. **Smooth, Continuous Actuation:** By replacing sharp crisp switches with gradual continuous transitions, it eliminates relay wear and tear while maximizing thermal comfort.
-  > 3. **Modular Tunability:** Designers can re-target sensitivity simply by tweaking geometric coordinates of membership functions.
-  > 4. **Embedded Computational Feasibility:** Using an 11-point uniform grid, the centroid calculation executes deterministically in fractions of a millisecond, making it ideal for low-cost microcontrollers such as ARM Cortex-M or ESP32."
+### Slide 10: Sensitivity Analysis: Shifting 'Hot' ($A_3^{\text{mod}}$)
+* **Estimated Duration:** ~1 minute 15 seconds
+* **Speech:**
+  > "Next, we investigated parameter sensitivity: what happens if we adjust a membership function?
+  > We lowered the threshold for 'Hot' ($A_3$) by $5^\circ\text{C}$—shifting its support from $[25, 35, 40, 40]$ to $[20, 30, 40, 40]$.
+  > 
+  > The impact is striking:
+  > - In Case 3 ($25^\circ\text{C}, 50\%$ humidity), originally $\mu_{\text{Hot}}(25) = 0$, so only Medium speed fired ($u^* = 50.00\%$).
+  > - With the shifted boundary, $\mu_{\text{Hot}}^{\text{mod}}(25)$ becomes $0.50$. Rule 8 activates Fast speed at strength 0.50, pulling the centroid up from **$50.00\%$ to $67.50\%$—a surge of $+17.50\%$**!
+  > - Meanwhile, Cases 1, 2, and 5 show $0.00\%$ change because their inputs remain outside the shifted support.
+  > 
+  > This proves that control engineers can tune the responsiveness of the system simply by adjusting membership slopes, without altering rule logic."
 
 ---
 
-### Slide 11: Conclusion & Q&A
-- **Presenter:** All Team Members
-- **Estimated Duration:** Dedicated for Q&A
-- **Speech:**
-  > "That concludes our presentation. On behalf of Triet, Thuan, and Duy, we would like to express our gratitude to Professor and our classmates for your kind attention. We now welcome any questions or discussion points you may have!"
+### Slide 11: Critical Analysis: Strengths vs. Limitations
+* **Estimated Duration:** ~1 minute 30 seconds
+* **Speech:**
+  > "To ensure rigorous scientific integrity, we must evaluate both the strengths and the limitations of our model:
+  > 
+  > - **On the strengths side:** The system is fully explainable—human experts can inspect and modify rules directly without solving differential equations. It ensures smooth actuation and computes deterministically on low-cost microcontrollers.
+  > 
+  > - **However, we must emphasize crucial scope boundaries:**
+  >   1. **This is a Static Open-Loop Mapping:** The system maps instantaneous $(T, H)$ readings to speed $u$. It does not model room volume, thermal dissipation, heat sources, or how the fan cools the room over time.
+  >   2. **No Energy Savings Can Be Claimed:** Evaluating energy savings would require real motor power curves ($P \propto \omega^3$) and dynamic time integration.
+  >   3. **No Closed-Loop Stability Proof:** True stability requires differential equations tracking error $e$ and rate of change $\Delta e$.
+  >   4. **Grid Discretization Effect:** An 11-point grid introduces small numerical offsets (up to 2.88 percentage points) compared to continuous calculus integration."
 
 ---
 
-## ANTICIPATED DEFENSE QUESTIONS & SAMPLE ANSWERS
+### Slide 12: Conclusion & Answer to Guiding Question
+* **Estimated Duration:** ~45 seconds
+* **Speech:**
+  > "In conclusion, we return to our opening question: *'How can `temperature is high` determine fan speed?'*
+  > 
+  > The answer is through a transparent four-step pipeline: fuzzification maps physical sensors to continuous degrees of truth; rule evaluation computes linguistic logic; maximum aggregation combines active fuzzy sets; and discrete centroid defuzzification yields a deterministic command.
+  > 
+  > Fuzzy inference successfully bridges subjective human language and physical actuation, provided that engineers explicitly document and validate their membership parameters."
 
-1. **Question:** *Why did you select an 11-point discrete grid ($M=11$) instead of continuous calculus integration for defuzzification?*
-   - **Answer (Duy):** Continuous integration of an irregular polygon formed by clipped overlapping sets requires subdividing the universe into numerous piecewise intervals and integrating polynomials, which is computationally expensive for microcontrollers. An 11-point grid ($10\%$ step size) yields a precision error of less than $0.5\%$ while requiring only 11 multiplications and one division, guaranteeing real-time execution.
+---
 
-2. **Question:** *How does the fuzzy system handle sensor noise or unexpected outliers?*
-   - **Answer (Thuan):** Because triangular and trapezoidal membership functions have continuous, bounded linear slopes, small fluctuations caused by sensor noise induce only proportional, continuous changes in firing strengths. Unlike crisp thresholds—where noise around $30^\circ\text{C}$ causes rapid toggling—the fuzzy output dampens high-frequency noise naturally.
+### Slide 13: Thank You & Q&A
+* **Estimated Duration:** ~15 seconds
+* **Speech:**
+  > "That concludes my presentation on behalf of Triet, Thuan, and Duy. 
+  > Thank you very much, Professor and classmates, for your attention. 
+  > I am now ready and very glad to answer any questions you may have!"
+
+---
+
+## DEFENSE Q&A PREPARATION (FOR TRIET)
+
+Here are the three most critical questions that professors or classmates are likely to ask, along with clear, well-structured sample answers:
+
+### Question 1: *Why did you choose an 11-point discrete grid ($M=11$) instead of continuous calculus integration for defuzzification?*
+* **Answer (Triet):**
+  > "Continuous integration of an irregular polygon formed by clipped overlapping sets requires subdividing the universe into multiple piecewise intervals and integrating polynomials, which is computationally expensive for embedded microcontrollers. 
+  > An 11-point uniform grid (with a 10% step size) requires only 11 multiplications and one division, executing in fractions of a millisecond. In our report, we benchmarked this against a dense 1001-point grid: the maximum deviation across all cases is less than 2.88 percentage points, which is well within acceptable engineering tolerances for a fan actuator."
+
+### Question 2: *How does this fuzzy system handle sensor noise or momentary measurement spikes compared to crisp logic?*
+* **Answer (Triet):**
+  > "In crisp threshold logic, sensor noise fluctuating around a boundary—such as $29.9^\circ\text{C}$ to $30.0^\circ\text{C}$—causes rapid, full-scale ON/OFF switching (chattering).
+  > In our fuzzy model, triangular and trapezoidal membership functions have bounded, continuous slopes. A minor 0.1-degree fluctuation causes only a minor change in membership grade (less than 0.01), which translates into a tiny, continuous adjustment in output command. The overlapping membership functions act as a natural low-pass filter, dampening high-frequency sensor noise."
+
+### Question 3: *Why does your report emphasize that this static fuzzy mapping cannot prove energy savings or closed-loop stability?*
+* **Answer (Triet):**
+  > "That is an essential systems engineering distinction. Our model is a static open-loop mapping: given $(T, H)$ right now, it outputs speed $u$. It does not model room thermodynamics, room volume, thermal dissipation, or how the fan speed alters future temperature.
+  > Proving closed-loop stability requires dynamic state equations with feedback—tracking error $e = T - T_{\text{target}}$ and change in error $\Delta e$. Furthermore, fan electrical power scales cubically with rotational speed ($P \propto \omega^3$). Without dynamic closed-loop simulations and actual wattage measurements over time, claiming energy savings or stability would be scientifically unjustified."
