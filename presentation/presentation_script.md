@@ -11,7 +11,7 @@
 * **Part 1: Motivation & Theoretical Foundations (Slides 1–3):** ~3.0 minutes
 * **Part 2: Model Design & Architecture (Slides 4–6):** ~3.5 minutes
 * **Part 3: Worked Example & Experimental Analysis (Slides 7–10):** ~4.5 minutes
-* **Part 4: Critical Analysis, Limitations & Conclusion (Slides 11–13):** ~2.5 minutes
+* **Part 4: Strengths, Limitations & Conclusion (Slides 11–14):** ~3.0 minutes
 
 ---
 
@@ -158,33 +158,40 @@
 
 ---
 
-### Slide 11: Critical Analysis: Strengths vs. Limitations
-* **Estimated Duration:** ~1 minute 30 seconds
+### Slide 11: Strengths of the Fuzzy Recommender
+* **Estimated Duration:** ~1 minute
 * **Speech:**
-  > "To ensure rigorous scientific integrity, we must evaluate both the strengths and the limitations of our model:
-  > 
-  > - **On the strengths side:** The system is fully explainable—human experts can inspect and modify rules directly without solving differential equations. It ensures smooth actuation and computes deterministically on low-cost microcontrollers.
-  > 
-  > - **However, we must emphasize crucial scope boundaries:**
-  >   1. **This is a Static Open-Loop Mapping:** The system maps instantaneous $(T, H)$ readings to speed $u$. It does not model room volume, thermal dissipation, heat sources, or how the fan cools the room over time.
-  >   2. **No Energy Savings Can Be Claimed:** Evaluating energy savings would require real motor power curves ($P \propto \omega^3$) and dynamic time integration.
-  >   3. **No Closed-Loop Stability Proof:** True stability requires differential equations tracking error $e$ and rate of change $\Delta e$.
-  >   4. **Grid Discretization Effect:** An 11-point grid introduces small numerical offsets (up to 2.88 percentage points) compared to continuous calculus integration."
+  > "Here, we summarize the four major strengths of our Mamdani fuzzy system:
+  > 1. **Intuitive & Explainable (White-Box):** Unlike black-box neural networks, our system is governed by transparent IF-THEN rules that domain engineers can inspect, audit, and modify directly without complex mathematics.
+  > 2. **Smooth Actuator Response:** By replacing sharp binary switching with continuous output commands, it eliminates chattering, reduces wear on motor hardware, and provides stable thermal comfort.
+  > 3. **High Design Tunability:** As we saw in the sensitivity study, shifting membership slopes allows designers to recalibrate sensitivity without rewriting the underlying rule base.
+  > 4. **Fast Embedded Computation:** Evaluating an 11-point discrete centroid requires only basic multiplications and one division, executing in microseconds on low-cost microcontrollers."
 
 ---
 
-### Slide 12: Conclusion & Answer to Guiding Question
+### Slide 12: Critical Limitations & Scope Boundary
+* **Estimated Duration:** ~1 minute 15 seconds
+* **Speech:**
+  > "Equally important, rigorous scientific engineering requires us to state what this model **can and cannot claim**:
+  > 1. **Static Open-Loop Mapping:** Our system evaluates instantaneous $(T, H)$ pairs. It does not model heat sources, room volume, thermal inertia, or how air circulates over time.
+  > 2. **No Energy Savings Can Be Claimed:** A lower fan percentage command does not prove real electrical energy reduction without actual fan motor power curves ($P \propto \omega^3$) and dynamic run-time integration.
+  > 3. **No Closed-Loop Stability Proof:** True control stability requires feedback differential equations tracking error $e$ and rate of change $\Delta e$.
+  > 4. **Grid Approximation Effect:** Using an 11-point uniform grid introduces minor deviations—up to 2.88 percentage points in Case 4—compared to dense continuous calculus integration ($M=1001$)."
+
+---
+
+### Slide 13: Conclusion & Answer to Guiding Question
 * **Estimated Duration:** ~45 seconds
 * **Speech:**
-  > "In conclusion, we return to our opening question: *'How can `temperature is high` determine fan speed?'*
+  > "In conclusion, we return to our opening guiding question: *'How can `temperature is high` determine fan speed?'*
   > 
-  > The answer is through a transparent four-step pipeline: fuzzification maps physical sensors to continuous degrees of truth; rule evaluation computes linguistic logic; maximum aggregation combines active fuzzy sets; and discrete centroid defuzzification yields a deterministic command.
+  > The answer is through a transparent four-step numerical pipeline: fuzzification maps physical sensors to continuous degrees of truth; rule evaluation computes linguistic logic; maximum aggregation combines active fuzzy sets; and discrete centroid defuzzification yields a deterministic speed command.
   > 
   > Fuzzy inference successfully bridges subjective human language and physical actuation, provided that engineers explicitly document and validate their membership parameters."
 
 ---
 
-### Slide 13: Thank You & Q&A
+### Slide 14: Thank You & Q&A
 * **Estimated Duration:** ~15 seconds
 * **Speech:**
   > "That concludes my presentation on behalf of Triet, Thuan, and Duy. 

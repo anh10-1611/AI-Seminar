@@ -28,7 +28,7 @@
   \texorpdfstring{
     \begin{tabular}{ccc}
       \textbf{Bao-Minh-Triet Nguyen} & \textbf{Minh-Thuan Le} & \textbf{Vo-Khang-Duy Pham} \\
-      {\small ID: 24125047 \textit{(Presenter)}} & {\small ID: 24125105} & {\small ID: 24125098}
+      {\small ID: 24125047} & {\small ID: 24125105} & {\small ID: 24125098}
     \end{tabular}%
   }{Bao-Minh-Triet Nguyen, Minh-Thuan Le, Vo-Khang-Duy Pham}
 }
@@ -116,7 +116,7 @@
 \end{frame}
 
 % ==========================================================
-% Slide 4: System Architecture & Membership Functions
+% Slide 4: System Variables & Membership Functions
 % ==========================================================
 \begin{frame}{System Variables \& Membership Functions}
   \begin{columns}[c]
@@ -328,33 +328,68 @@
 \end{frame}
 
 % ==========================================================
-% Slide 11: Critical Analysis: Strengths vs. Limitations
+% Slide 11: Strengths of the Fuzzy Model
 % ==========================================================
-\begin{frame}{Critical Analysis: Strengths vs. Limitations}
-  \begin{columns}[T]
-    \begin{column}{0.48\textwidth}
-      \textbf{Strengths of the Model:}
-      \begin{itemize}
-        \item \textbf{Explainable:} Transparent IF-THEN rules replace black-box models.
-        \item \textbf{Smooth Control:} Eliminates relay wear and tear from chattering.
-        \item \textbf{Lightweight:} Centroid on $M=11$ points runs easily on simple microcontrollers.
+\begin{frame}{Strengths of the Fuzzy Recommender}
+  \begin{itemize}\setlength{\itemsep}{10pt}
+    \item \textbf{Intuitive \& Explainable (White-Box):}
+      \begin{itemize}\setlength{\itemsep}{3pt}
+        \item Transparent IF--THEN rules directly reflect human reasoning.
+        \item Domain experts can inspect and tune rules without complex math.
       \end{itemize}
-    \end{column}
-    
-    \begin{column}{0.48\textwidth}
-      \textbf{Crucial Limitations (Scope Boundary):}
-      \begin{itemize}
-        \item \textbf{Static Mapping:} Evaluates instant sensor pairs; does not model room heat dynamics or airflow over time.
-        \item \textbf{No Energy Claims:} Cannot claim energy savings without real fan motor power models ($P \propto \omega^3$).
-        \item \textbf{No Closed-Loop Stability:} Requires sensor feedback loops ($e, \Delta e$) to prove stability.
-        \item \textbf{Grid Resolution ($M=11$):} Minor offset ($\le 2.88\%$) vs continuous integration.
+      
+    \item \textbf{Smooth Actuator Response:}
+      \begin{itemize}\setlength{\itemsep}{3pt}
+        \item Replaces harsh binary switching with continuous speed commands.
+        \item Eliminates chattering, reduces motor wear, and improves comfort.
       \end{itemize}
-    \end{column}
-  \end{columns}
+      
+    \item \textbf{High Design Tunability:}
+      \begin{itemize}\setlength{\itemsep}{3pt}
+        \item Shifting membership slopes recalibrates sensitivity without rewriting rules.
+      \end{itemize}
+      
+    \item \textbf{Fast Embedded Computation:}
+      \begin{itemize}\setlength{\itemsep}{3pt}
+        \item Discrete centroid ($M=11$) runs deterministically in microseconds on low-cost microcontrollers.
+      \end{itemize}
+  \end{itemize}
 \end{frame}
 
 % ==========================================================
-% Slide 12: Conclusion & Answer to Guiding Question
+% Slide 12: Critical Limitations & Scope Boundary
+% ==========================================================
+\begin{frame}{Critical Limitations \& Scope Boundary}
+  \begin{alertblock}{Important Scientific Boundaries}
+    A complete evaluation requires understanding what this model \textbf{can} and \textbf{cannot} claim.
+  \end{alertblock}
+  
+  \vspace{0.2cm}
+  \begin{itemize}\setlength{\itemsep}{8pt}
+    \item \textbf{Static Open-Loop Mapping:}
+      \begin{itemize}\setlength{\itemsep}{2pt}
+        \item Evaluates instant $(T, H)$ pairs; does \textbf{not} model room heat dissipation, thermal inertia, or airflow over time.
+      \end{itemize}
+      
+    \item \textbf{Cannot Claim Energy Savings:}
+      \begin{itemize}\setlength{\itemsep}{2pt}
+        \item A lower percentage command does not prove energy reduction without real fan motor power curves ($P \propto \omega^3$) and dynamic testing.
+      \end{itemize}
+      
+    \item \textbf{Cannot Prove Closed-Loop Stability:}
+      \begin{itemize}\setlength{\itemsep}{2pt}
+        \item Stability requires feedback differential equations tracking error $e$ and rate of change $\Delta e$.
+      \end{itemize}
+      
+    \item \textbf{Grid Approximation Effect:}
+      \begin{itemize}\setlength{\itemsep}{2pt}
+        \item The 11-point uniform grid introduces minor deviations ($\le 2.88\%$ in Case 4) compared to dense continuous calculus integration ($M=1001$).
+      \end{itemize}
+  \end{itemize}
+\end{frame}
+
+% ==========================================================
+% Slide 13: Conclusion & Answer to Guiding Question
 % ==========================================================
 \begin{frame}{Conclusion}
   \begin{block}{Answering the Guiding Question}
@@ -371,7 +406,7 @@
 \end{frame}
 
 % ==========================================================
-% Slide 13: Thank You & Q&A
+% Slide 14: Thank You & Q&A
 % ==========================================================
 \begin{frame}{Thank You for Your Attention!}
   \begin{center}
@@ -380,7 +415,7 @@
     \vspace{0.8cm}
     \textbf{Team Members:}
     \begin{itemize}
-      \item[] Bao-Minh-Triet Nguyen (ID: 24125047) -- \textit{Presenter}
+      \item[] Bao-Minh-Triet Nguyen (ID: 24125047)
       \item[] Minh-Thuan Le (ID: 24125105)
       \item[] Vo-Khang-Duy Pham (ID: 24125098)
     \end{itemize}
