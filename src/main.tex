@@ -1,23 +1,3 @@
-% CS420, topic S10: content scaffold based on docs/S10_Seminar_FUZZY.pdf.
-% Build from src/: pdflatex main.tex (run twice to resolve references).
-% Requires IEEEtran.cls (included here) and a standard LaTeX installation.
-% Final report: English, A4, 6--10 content pages, excluding references
-% and appendices. The scaffold itself is not intended to meet that length.
-% Replace all \placeholder entries and figure boxes before submission.
-% Paper-review prompts must be completed after reading the original PDFs.
-%
-% TEAM ASSIGNMENTS
-% Bao-Minh-Triet Nguyen: Abstract, Introduction, Conclusion; final integration.
-% Minh-Thuan Le: Background/Paper Review; Method III-A--III-C;
-%   Discussion IV-C; membership plots, nine-rule table, paper references.
-% Vo-Khang-Duy Pham: Method III-D--III-G; Results/Discussion IV-A, IV-B,
-%   IV-D; worked calculation, output plot, baseline and sensitivity results.
-% Handoff: Thuan supplies membership parameters and all nine rules first.
-% Thuan and Duy agree on five input pairs, the crisp baseline, the uniform
-% centroid grid, and one rule OR membership-boundary change.
-% Duy calculates outputs; both cross-check model coverage and calculations.
-% Triet writes the final Abstract and Conclusion after results are verified.
-% Everyone supplies citations and records actual tool use and verification.
 \documentclass[conference,a4paper]{IEEEtran}
 
 \usepackage[T1]{fontenc}
@@ -28,18 +8,15 @@
 \usepackage[hidelinks]{hyperref}
 
 \newcommand{\placeholder}[1]{\textcolor{blue!60!black}{\textit{[TODO: #1]}}}
-\newcommand{\assignment}[1]{%
+\newcommand{\assignment}[1]{
   \par\noindent{\small\color{blue!60!black}\textbf{Assigned to:} #1\par}\smallskip}
-\newcommand{\figureplaceholder}[1]{%
+\newcommand{\figureplaceholder}[1]{
   \fbox{\parbox[c][24mm][c]{0.90\columnwidth}{\centering\small #1}}}
 
 \begin{document}
 
 \title{Fuzzy Logic and Mamdani Inference: Making Decisions with Linguistic Rules}
 
-% Equal-width blocks keep the three authors in one horizontal row.
-% Wrap bracketed placeholders in a command after \\ so LaTeX does not
-% interpret them as optional vertical-spacing arguments.
 \author{
 \IEEEauthorblockN{\makebox[0.30\textwidth][c]{Bao-Minh-Triet Nguyen}}
 \IEEEauthorblockA{\textit{VNU-HCM}\\
@@ -65,24 +42,14 @@ pvkduy2431@apcs.fitus.edu.vn}
 
 \maketitle
 
-% Owner: Bao-Minh-Triet Nguyen. Write after the results are verified.
 \begin{abstract}
-Fuzzy logic offers a way to translate everyday descriptions, such as
-``temperature is high,'' into numerical decisions while preserving the
-gradual boundaries of linguistic concepts. This paper reviews the
-foundations of fuzzy sets and Mamdani inference and illustrates their
-application through a fan-speed recommender driven by temperature and
-relative humidity. It explains how membership functions represent
-linguistic conditions, how IF--THEN rules combine those conditions, and
-how aggregation and centroid defuzzification produce a single command.
-A complete worked example connects these concepts to a reproducible
-calculation. Comparison with a crisp-threshold baseline and an examination
-of membership-function sensitivity show how design choices shape the
-recommendations. The discussion considers rule coverage, competing
-outputs, and the limitations of the model. Overall, the paper presents
-fuzzy inference as an interpretable framework for making decisions from
-graded linguistic descriptions, while emphasizing that its behavior
-depends on the chosen memberships and rules. 
+Fuzzy logic offers a way to translate everyday descriptions, such as ``temperature is high,'' into numerical decisions while preserving the gradual boundaries of linguistic concepts.
+This paper reviews the foundations of fuzzy sets and Mamdani inference and illustrates their application through a fan-speed recommender driven by temperature and relative humidity.
+It explains how membership functions represent linguistic conditions, how IF--THEN rules combine those conditions, and how aggregation and centroid defuzzification produce a single command.
+A complete worked example connects these concepts to a reproducible calculation.
+Comparison with a crisp-threshold baseline and an examination of membership-function sensitivity show how design choices shape the recommendations.
+The discussion considers rule coverage, competing outputs, and the limitations of the model.
+Overall, the paper presents fuzzy inference as an interpretable framework for making decisions from graded linguistic descriptions, while emphasizing that its behavior depends on the chosen memberships and rules.
 \end{abstract}
 
 \begin{IEEEkeywords}
@@ -90,102 +57,83 @@ fuzzy sets, linguistic rules, Mamdani inference, centroid defuzzification,
 fan-speed recommendation
 \end{IEEEkeywords}
 
-% Owner: Bao-Minh-Triet Nguyen (all subsections).
 \section{Introduction}
 \label{sec:introduction}
 \subsection{Motivation and Problem Statement}
-Instructions such as ``increase the fan speed when the room is hot'' are
-easy to express but incomplete as numerical decision rules. A designer
-must specify what qualifies as hot, how that description overlaps with
-warm, and how strongly each condition should influence the output.
-A crisp threshold gives a clear decision boundary, but crossing that
-boundary can abruptly switch the command even when the measured input
-changes only slightly. Fuzzy sets provide a way to represent gradual
-membership in such linguistic categories~\cite[pp.~338--339]{zadeh1965}.
+Instructions such as ``increase the fan speed when the room is hot'' are easy to express but incomplete as numerical decision rules.
+A designer must specify what qualifies as hot, how that description overlaps with warm, and how strongly each condition should influence the output.
+A crisp threshold gives a clear decision boundary, but crossing that boundary can abruptly switch the command even when the measured input changes only slightly.
+Fuzzy sets provide a way to represent gradual membership in such linguistic categories~\cite[pp.~338--339]{zadeh1965}.
 
-The guiding question of this report is: \emph{How can ``temperature is
-high'' determine fan speed?} We address it through a transparent sequence
-of fuzzification, rule evaluation, output aggregation, and defuzzification.
-The linguistic-rule approach connects the fuzzy-set representation to
-the control framework studied by Mamdani and Assilian~\cite[pp.~1--5]{mamdani1975}.
-The fan example, membership parameters, and evaluation cases in this
-report are team-designed illustrations rather than results reproduced
-from those papers.
+The guiding question of this report is: \emph{How can ``temperature is high'' determine fan speed?}
+We address it through a transparent sequence of fuzzification, rule evaluation, output aggregation, and defuzzification.
+The linguistic-rule approach connects the fuzzy-set representation to the control framework studied by Mamdani and Assilian~\cite[pp.~1--5]{mamdani1975}.
+The fan example, membership parameters, and evaluation cases in this report are team-designed illustrations rather than results reproduced from those papers.
 
-Temperature describes the thermal condition used by the rules, while
-relative humidity supplies a second environmental input so that the
-recommendation need not depend on temperature alone. For example, the
-rule base can assign different commands to Warm--Dry and Warm--Wet
-conditions. These choices express a qualitative design policy; they are
-not a calibrated model of human comfort. The resulting command is a
-percentage recommendation, not a measurement of rotational speed,
-airflow, or electrical power.
+Temperature describes the thermal condition used by the rules, while relative humidity supplies a second environmental input so that the recommendation need not depend on temperature alone.
+For example, the rule base can assign different commands to Warm--Dry and Warm--Wet conditions.
+These choices express a qualitative design policy; they are not a calibrated model of human comfort.
+The resulting command is a percentage recommendation, not a measurement of rotational speed, airflow, or electrical power.
 
 \subsection{Objectives and Scope}
-The first objective is to explain fuzzy membership, linguistic variables,
-and the distinction between graded membership and probability. 
+The first objective is to explain fuzzy membership, linguistic variables, and the distinction between graded membership and probability.
 
-The second is to specify a reproducible two-input recommender over
-$T\in[0,40]^\circ\text{C}$ and $H\in[0,100]\%$, with output
-$u\in[0,100]\%$. Three sets per variable and a complete nine-rule table
-make the design small enough to inspect while allowing several rules
-to contribute to the same decision.
+The second is to specify a reproducible two-input recommender over $T\in[0,40]^\circ\text{C}$ and $H\in[0,100]\%$, with output $u\in[0,100]\%$.
+Three sets per variable and a complete nine-rule table make the design small enough to inspect while allowing several rules to contribute to the same decision.
 
-The third objective is to trace one multiple-rule calculation from input
-memberships to the final centroid, stating the output grid and checking
-that its denominator is positive. 
+The third objective is to trace one multiple-rule calculation from input memberships to the final centroid, stating the output grid and checking that its denominator is positive.
 
-The fourth is to compare five selected
-input pairs with an explicitly defined crisp-threshold baseline and to
-recalculate them after changing one membership function. This comparison
-shows how the two decision policies differ and where the chosen parameter
-change matters. Without measured target commands or a comfort objective,
-agreement with, or deviation from, the baseline is not an accuracy score.
+The fourth is to compare five selected input pairs with an explicitly defined crisp-threshold baseline and to recalculate them after changing one membership function.
+This comparison shows how the two decision policies differ and where the chosen parameter change matters.
+Without measured target commands or a comfort objective, agreement with, or deviation from, the baseline is not an accuracy score.
 
-The scope is a static mapping $(T,H)\mapsto u^*$ evaluated at individual
-input pairs. It includes no physical fan, room dynamics, temporal feedback,
-or energy measurement. Computation supports reproducibility of the
-inference arithmetic; it does not substitute for experimental validation.
-Consequently, the report evaluates the behavior and interpretability of
-the specified rules rather than the performance of an installed controller.
+The scope is a static mapping $(T,H)\mapsto u^*$ evaluated at individual input pairs.
+It includes no physical fan, room dynamics, temporal feedback, or energy measurement.
+Computation supports reproducibility of the inference arithmetic; it does not substitute for experimental validation.
+Consequently, the report evaluates the behavior and interpretability of the specified rules rather than the performance of an installed controller.
 
 \subsection{Report Organization}
 Section II reviews fuzzy-set concepts and the two foundational papers.
-Section III specifies the variables, membership functions, rule base,
-inference procedure, complete worked example, and comparison protocols.
-Section IV presents the five-case results and sensitivity experiment,
-followed by discussion of coverage, competing rules, and applicability.
+Section III specifies the variables, membership functions, rule base, inference procedure, complete worked example, and comparison protocols.
+Section IV presents the five-case results and sensitivity experiment, followed by discussion of coverage, competing rules, and applicability.
 Section V answers the guiding question and identifies a concrete extension.
 
-% Owner: Minh-Thuan Le (all subsections and supporting paper citations).
 \section{BACKGROUND AND PAPER REVIEW}
 
 \subsection{Crisp Sets, Fuzzy Sets, and Linguistic Variables}
-In classical set theory, crisp sets restrict membership to binary values, meaning an element either completely belongs (1) or does not belong (0) to a set \cite[p.~339]{zadeh1965}. 
-Conversely, a fuzzy set introduces a continuum of membership grades ranging from 0 to 1, effectively capturing the ambiguity of natural language \cite[pp.~338--339]{zadeh1965}. 
+In classical set theory, crisp sets restrict membership to binary values, meaning an element either completely belongs (1) or does not belong (0) to a set \cite[p.~339]{zadeh1965}.
+Conversely, a fuzzy set introduces a continuum of membership grades ranging from 0 to 1, effectively capturing the ambiguity of natural language \cite[pp.~338--339]{zadeh1965}.
 It is critical to distinguish a fuzzy membership grade from probability: membership quantifies the degree of belonging to a vaguely defined set (e.g., the concept of a "hot" room), whereas probability measures the likelihood of an event occurring \cite[pp.~339--340]{zadeh1965}.
 
 A linguistic variable uses words to describe its values, such as Cool, Warm, and Hot for temperature, with each label represented by a fuzzy set.
 
 \subsection{Membership Functions and Fuzzy Operations}
-Fuzzy sets are characterized by membership functions, which map numerical inputs to their corresponding membership grades. 
-This model utilizes both triangular and trapezoidal membership functions to cover the universe of discourse. 
-Trapezoidal functions are specifically employed at the boundaries (shoulder functions) to ensure that extreme input values consistently return a membership grade of 1.0. 
+Fuzzy sets are characterized by membership functions, which map numerical inputs to their corresponding membership grades.
+This model utilizes both triangular and trapezoidal membership functions to cover the universe of discourse.
+Trapezoidal functions are specifically employed at the boundaries (shoulder functions) to ensure that extreme input values consistently return a membership grade of 1.0.
 In evaluating linguistic rules, the logical AND operation (intersection) is implemented using the minimum function, while the OR operation (union) is implemented using the maximum function \cite[pp.~340--341]{zadeh1965}.
 
 \subsection{Review of Mamdani and Assilian}
-Mamdani and Assilian (1975) demonstrated the application of fuzzy set theory to automatic control by developing a linguistic controller for a steam engine \cite[pp.~1--2]{mamdani1975}. Their research demonstrated that heuristic rules (IF-THEN statements) derived from human operators could be mathematically translated into effective control strategies using fuzzy conditional statements \cite[pp.~3--5]{mamdani1975}. The controller evaluated multiple rules simultaneously using min-max operators to infer numerical control actions, performing well on the nonlinear plant in the reported experiments \cite[pp.~6--7]{mamdani1975}. Unlike the centroid method used here, the original experiment selected actions using membership maxima, with midpoint handling for multiple or flat peaks \cite[p.~5]{mamdani1975}.
+Mamdani and Assilian (1975) demonstrated the application of fuzzy set theory to automatic control by developing a linguistic controller for a steam engine \cite[pp.~1--2]{mamdani1975}.
+Their research demonstrated that heuristic rules (IF-THEN statements) derived from human operators could be mathematically translated into effective control strategies using fuzzy conditional statements \cite[pp.~3--5]{mamdani1975}.
+The controller evaluated multiple rules simultaneously using min-max operators to infer numerical control actions, performing well on the nonlinear plant in the reported experiments \cite[pp.~6--7]{mamdani1975}.
+Unlike the centroid method used here, the original experiment selected actions using membership maxima, with midpoint handling for multiple or flat peaks \cite[p.~5]{mamdani1975}.
 
 \subsection{Synthesis and Relevance to This Study}
-This study synthesizes Zadeh's foundational fuzzy-set framework \cite{zadeh1965} with Mamdani's inference mechanism \cite{mamdani1975} to design a static fan-speed recommender. Unlike the original dynamic steam engine experiment, our model performs a static mapping from sensor inputs to a command percentage. We adopt the min-max inference approach to evaluate heuristic rules regarding ambient comfort.
+This study synthesizes Zadeh's foundational fuzzy-set framework \cite{zadeh1965} with Mamdani's inference mechanism \cite{mamdani1975} to design a static fan-speed recommender.
+Unlike the original dynamic steam engine experiment, our model performs a static mapping from sensor inputs to a command percentage.
+We adopt the min-max inference approach to evaluate heuristic rules regarding ambient comfort.
 
 \section{METHOD AND WORKED EXAMPLE}
 
 \subsection{Variables, Ranges, and Assumptions}
-The recommender system evaluates two environmental inputs: temperature $T$ ranging from $0$ to $40^\circ\text{C}$, and relative humidity $H$ ranging from $0$ to $100\%$. The output is a fan-speed command $u$ scaled from $0$ to $100\%$. It is assumed that any sensor measurement falling outside these designated ranges will be clamped to the nearest valid endpoint.
+The recommender system evaluates two environmental inputs: temperature $T$ ranging from $0$ to $40^\circ\text{C}$, and relative humidity $H$ ranging from $0$ to $100\%$.
+The output is a fan-speed command $u$ scaled from $0$ to $100\%$.
+It is assumed that any sensor measurement falling outside these designated ranges will be clamped to the nearest valid endpoint.
 
 \subsection{Membership-Function Design}
-Each variable is partitioned into exactly three fuzzy sets to cover its entire domain. The linguistic labels and their corresponding membership function breakpoints are detailed in Table \ref{tab:membership_params}.
+Each variable is partitioned into exactly three fuzzy sets to cover its entire domain.
+The linguistic labels and their corresponding membership function breakpoints are detailed in Table \ref{tab:membership_params}.
 
 For a triangular set with breakpoints $a<b<c$, the membership is
 \begin{equation}
@@ -206,7 +154,9 @@ For a trapezoidal set with $a\le b\le c\le d$, we use
 0, & \text{otherwise}.
 \end{cases}
 \end{equation}
-When $a=b$ or $c=d$, the corresponding sloped interval is empty, so no division by zero is evaluated. The plateau includes the endpoint, giving full membership at the domain boundary for a shoulder set. All parameters in Table~\ref{tab:membership_params} are choices for this example.
+When $a=b$ or $c=d$, the corresponding sloped interval is empty, so no division by zero is evaluated.
+The plateau includes the endpoint, giving full membership at the domain boundary for a shoulder set.
+All parameters in Table~\ref{tab:membership_params} are choices for this example.
 
 \begin{table}[htbp]
 \caption{Membership-Function Specification}
@@ -231,13 +181,13 @@ $u$ & $C_3$ (Fast) & Trapezoidal & [50, 70, 100, 100] \\
 
 \begin{figure}[htbp]
 \centering
-% Lưu ý: Thay 'figure1.png' bằng 'fig1.png' nếu tệp của bạn tên là fig1.png
 \includegraphics[width=\linewidth]{membership_verified.png}
 \caption{Membership functions for temperature ($T$), relative humidity ($H$), and command ($u$), plotted from Table~\ref{tab:membership_params}. Endpoint markers show the shoulder memberships.}
 \label{fig:membership_plots}
 \end{figure}
 \subsection{Complete Rule Base}
-The system evaluates nine IF-THEN rules combining temperature and humidity to determine the fan-speed command, as shown in Table \ref{tab:nine_rules}. Rules are numbered $R_1$ through $R_9$ row by row, from Cool--Dry to Hot--Wet. 
+The system evaluates nine IF-THEN rules combining temperature and humidity to determine the fan-speed command, as shown in Table \ref{tab:nine_rules}.
+Rules are numbered $R_1$ through $R_9$ row by row, from Cool--Dry to Hot--Wet.
 
 \begin{table}[htbp]
 \caption{Nine-Rule Matrix for Fan-Speed Command}
@@ -254,25 +204,25 @@ The system evaluates nine IF-THEN rules combining temperature and humidity to de
 \end{tabular}
 \end{table}
 
-The consequents express an illustrative preference for higher commands as temperature or humidity increases. They are design assumptions rather than validated comfort requirements:
+The consequents express an illustrative preference for higher commands as temperature or humidity increases.
+They are design assumptions rather than validated comfort requirements:
 \begin{itemize}
     \item When the temperature is Cool ($A_1$), the model assigns Slow ($C_1$) under Dry or Normal conditions and Medium ($C_2$) under Wet conditions.
     \item Under Warm conditions ($A_2$), the command progresses from Slow ($C_1$) to Medium ($C_2$) and Fast ($C_3$) as humidity moves from Dry to Normal and Wet.
-    \item When it is Hot ($A_3$), the model assigns Fast ($C_3$) under Normal or Wet conditions and Medium ($C_2$) under Dry conditions. This lower command is a heuristic choice; its suitability would require physical evaluation.
+    \item When it is Hot ($A_3$), the model assigns Fast ($C_3$) under Normal or Wet conditions and Medium ($C_2$) under Dry conditions.
+    This lower command is a heuristic choice; its suitability would require physical evaluation.
 \end{itemize}
-% Owner: Vo-Khang-Duy Pham. Define symbols and the actual centroid grid.
 \subsection{Mamdani Inference and Defuzzification}
 \label{sec:inference}
-For rule $r$, let $A_r$, $B_r$, and $C_r$ denote its temperature,
-humidity, and command fuzzy sets. Their membership functions are
-$\mu_{A_r}$, $\mu_{B_r}$, and $\mu_{C_r}$, with dimensionless values
-in $[0,1]$. Minimum implements AND and consequent clipping \cite[p.~4]{mamdani1975}:
+For rule $r$, let $A_r$, $B_r$, and $C_r$ denote its temperature, humidity, and command fuzzy sets.
+Their membership functions are $\mu_{A_r}$, $\mu_{B_r}$, and $\mu_{C_r}$, with dimensionless values in $[0,1]$.
+Minimum implements AND and consequent clipping \cite[p.~4]{mamdani1975}:
 \begin{align}
 \alpha_r &= \min\{\mu_{A_r}(T),\mu_{B_r}(H)\},\label{eq:firing}\\
 \mu'_r(u) &= \min\{\alpha_r,\mu_{C_r}(u)\}.\label{eq:clipping}
 \end{align}
-Here $\alpha_r$ is the firing strength and $\mu'_r$ is the clipped
-consequent. Maximum aggregates the nine rules \cite[pp.~4--5]{mamdani1975}:
+Here $\alpha_r$ is the firing strength and $\mu'_r$ is the clipped consequent.
+Maximum aggregates the nine rules \cite[pp.~4--5]{mamdani1975}:
 \begin{equation}
 \mu_{\mathrm{out}}(u)=\max_{r\in\{1,\ldots,9\}}\mu'_r(u).
 \label{eq:aggregation}
@@ -288,10 +238,10 @@ u^*\approx
 {\sum_{j=1}^{M}\mu_{\mathrm{out}}(u_j)}.
 \label{eq:centroid}
 \end{equation}
-Because the input membership functions cover $[0, 40]^\circ\text{C} \times [0, 100]\%$ and all nine input-set combinations have a rule, at least one rule fires with $\alpha_r > 0$ for any valid input pair $(T,H)$. Each consequent has positive membership at a sampled output point (for example, $u=0$, $50$, or $100\%$). Therefore, the centroid denominator is positive on the specified grid.
+Because the input membership functions cover $[0, 40]^\circ\text{C} \times [0, 100]\%$ and all nine input-set combinations have a rule, at least one rule fires with $\alpha_r > 0$ for any valid input pair $(T,H)$.
+Each consequent has positive membership at a sampled output point (for example, $u=0$, $50$, or $100\%$).
+Therefore, the centroid denominator is positive on the specified grid.
 
-% Owner: Vo-Khang-Duy Pham, including the aggregated-output/centroid plot.
-% Reviewer: Minh-Thuan Le checks consistency with membership functions/rules.
 \subsection{Complete Manual Inference Calculation}
 \label{sec:worked-example}
 To illustrate the complete Mamdani inference procedure, consider the operating input pair $(T_0, H_0) = (20^\circ\text{C}, 60\%)$ located in the overlapping transition regions for both temperature and humidity.
@@ -336,7 +286,8 @@ Aggregating via maximum \eqref{eq:aggregation}, the combined envelope is:
 \begin{equation}
 \mu_{\mathrm{out}}(u) = \max\{\mu'_{C_1}(u), \mu'_{C_2}(u), \mu'_{C_3}(u)\}.
 \end{equation}
-For the specified output sets, at least one membership grade is $0.50$ or greater at every point in $[0,100]\%$. Clipping all three sets at $0.50$ and taking their maximum therefore creates a uniform plateau across the entire grid:
+For the specified output sets, at least one membership grade is $0.50$ or greater at every point in $[0,100]\%$.
+Clipping all three sets at $0.50$ and taking their maximum therefore creates a uniform plateau across the entire grid:
 \begin{equation}
 \mu_{\mathrm{out}}(u_j) = 0.50 \quad \text{for all } j = 1, \ldots, 11.
 \end{equation}
@@ -357,9 +308,9 @@ The computed centroid command is $u^* = 50.00\%$, corresponding to the midpoint 
 \label{fig:aggregation}
 \end{figure}
 
-Fig.~\ref{fig:aggregation} demonstrates how Mamdani min-max inference combines multiple active rules. When temperature is borderline between Cool and Warm, and humidity is borderline between Normal and Wet, the system activates Slow, Medium, and Fast consequents equally, producing an intermediate command.
+Fig.~\ref{fig:aggregation} demonstrates how Mamdani min-max inference combines multiple active rules.
+When temperature is borderline between Cool and Warm, and humidity is borderline between Normal and Wet, the system activates Slow, Medium, and Fast consequents equally, producing an intermediate command.
 
-% Owner: Vo-Khang-Duy Pham. Agree on baseline and five input pairs with Thuan.
 \subsection{Crisp-Threshold Baseline and Comparison Protocol}
 \label{sec:baseline}
 To compare the fuzzy inference system with a simple alternative, we define a deterministic crisp baseline using fixed thresholds:
@@ -384,18 +335,18 @@ We evaluate both systems on five representative input pairs agreed upon with tea
 \item $(40^\circ\text{C}, 100\%)$: Extreme right boundary saturation.
 \end{enumerate}
 
-% Owner: Vo-Khang-Duy Pham. Agree on one controlled change with Thuan.
 \subsection{Sensitivity-Study Protocol}
 \label{sec:sensitivity-method}
-To investigate system sensitivity, we modify one membership function while keeping all other variables, rules, and defuzzification settings identical. The original temperature membership function $A_3$ (Hot), parameterized as $[25, 35, 40, 40]^\circ\text{C}$ is adjusted to:
+To investigate system sensitivity, we modify one membership function while keeping all other variables, rules, and defuzzification settings identical.
+The original temperature membership function $A_3$ (Hot), parameterized as $[25, 35, 40, 40]^\circ\text{C}$ is adjusted to:
 \begin{equation}
 A_3^{\mathrm{mod}} = [20, 30, 40, 40]^\circ\text{C}.
 \end{equation}
-This shift allows rules with the Hot antecedent to activate at lower temperatures. The worked example is calculated explicitly, and the comparison outputs are checked computationally against the stated membership parameters and rules.
+This shift allows rules with the Hot antecedent to activate at lower temperatures.
+The worked example is calculated explicitly, and the comparison outputs are checked computationally against the stated membership parameters and rules.
 
 \section{Results and Discussion}
 \label{sec:results}
-% Owner: Vo-Khang-Duy Pham, including all values in the comparison table.
 \subsection{Five-Case Baseline Comparison}
 \label{sec:baseline-comparison}
 Table~\ref{tab:comparison} presents the comparative evaluation of the deterministic crisp controller, the proposed fuzzy logic system, and the modified fuzzy model across the five designated test scenarios.
@@ -419,120 +370,97 @@ Table~\ref{tab:comparison} presents the comparative evaluation of the determinis
 
 The results highlight key behavioral distinctions between crisp and fuzzy control:
 \begin{itemize}
-\item In Case 1 $(10^\circ\text{C}, 20\%)$, only Rule 1 fires ($\mu_{A_1}=1, \mu_{B_1}=1 \implies C_1$). The fuzzy centroid yields $17.78\%$ due to the trapezoidal shape of $C_1$, whereas the baseline assigns its fixed $15.00\%$ command.
+\item In Case 1 $(10^\circ\text{C}, 20\%)$, only Rule 1 fires ($\mu_{A_1}=1, \mu_{B_1}=1 \implies C_1$).
+The fuzzy centroid yields $17.78\%$ due to the trapezoidal shape of $C_1$, whereas the baseline assigns its fixed $15.00\%$ command.
 \item In Case 2 $(20^\circ\text{C}, 60\%)$ and Case 3 $(25^\circ\text{C}, 50\%)$, both crisp and fuzzy systems yield exactly $50.00\%$, showing that the fuzzy model matches the baseline command in these two cases.
-\item In Cases 4 and 5, the crisp baseline returns $85.00\%$, whereas the fuzzy system produces $81.21\%$ and $82.22\%$. These values are the discrete centroids of $C_3$ clipped at $0.70$ and $1.00$, respectively. The difference reflects the output-set shape and sampling grid, not evidence of better control.
+\item In Cases 4 and 5, the crisp baseline returns $85.00\%$, whereas the fuzzy system produces $81.21\%$ and $82.22\%$.
+These values are the discrete centroids of $C_3$ clipped at $0.70$ and $1.00$, respectively.
+The difference reflects the output-set shape and sampling grid, not evidence of better control.
 \end{itemize}
 
-% Owner: Vo-Khang-Duy Pham. Supply numerical findings to Thuan for IV-C.
 \subsection{Effect of the Rule or Membership Change}
 \label{sec:sensitivity-results}
 The sensitivity experiment adjusting $A_3$ to $[20, 30, 40, 40]^\circ\text{C}$ reveals the following:
 \begin{itemize}
-\item \textbf{Cases 1, 2, and 5 exhibit zero change ($0.00$ percentage points):} In Case 1 ($T=10^\circ\text{C}$), $T$ remains well below the altered support ($20^\circ\text{C}$). In Case 2 ($T=20^\circ\text{C}$), $\mu_{A_3^{\mathrm{mod}}}(20) = 0.00$, leaving inference identical. In Case 5 ($T=40^\circ\text{C}$), the temperature was already saturated at $\mu_{A_3}=1.00$.
-\item \textbf{Case 3 $(25^\circ\text{C}, 50\%)$ shows a significant change of $+17.50$ percentage points:} Originally, at $T=25^\circ\text{C}$, $\mu_{A_3}=0.00$, yielding $u^* = 50.00\%$. Under the modified model, $\mu_{A_3^{\mathrm{mod}}}(25) = (25-20)/(30-20) = 0.50$. Consequently, Rule 8 ($A_3 \land B_2 \to C_3$) activates with $\alpha_8 = \min(0.50, 1.00) = 0.50$. The clipping of $C_3$ (Fast) pulls the centroid from $50.00\%$ up to $67.50\%$.
+\item \textbf{Cases 1, 2, and 5 exhibit zero change ($0.00$ percentage points):} In Case 1 ($T=10^\circ\text{C}$), $T$ remains well below the altered support ($20^\circ\text{C}$).
+In Case 2 ($T=20^\circ\text{C}$), $\mu_{A_3^{\mathrm{mod}}}(20) = 0.00$, leaving inference identical.
+In Case 5 ($T=40^\circ\text{C}$), the temperature was already saturated at $\mu_{A_3}=1.00$.
+\item \textbf{Case 3 $(25^\circ\text{C}, 50\%)$ shows a significant change of $+17.50$ percentage points:} Originally, at $T=25^\circ\text{C}$, $\mu_{A_3}=0.00$, yielding $u^* = 50.00\%$.
+Under the modified model, $\mu_{A_3^{\mathrm{mod}}}(25) = (25-20)/(30-20) = 0.50$.
+Consequently, Rule 8 ($A_3 \land B_2 \to C_3$) activates with $\alpha_8 = \min(0.50, 1.00) = 0.50$.
+The clipping of $C_3$ (Fast) pulls the centroid from $50.00\%$ up to $67.50\%$.
 \item \textbf{Case 4 $(32^\circ\text{C}, 85\%)$ shows a minor increase of $+1.01$ percentage points:} Here, $\mu_{A_3}$ rises from $0.70$ to $1.00$, slightly strengthening the clipping of $C_3$ and elevating the centroid from $81.21\%$ to $82.22\%$.
 \end{itemize}
 This comparison shows that the boundary change affects two of the five tested cases while leaving the other three unchanged.
 
-% Owner: Minh-Thuan Le. Use Duy's verified sensitivity results for analysis.
-% Reviewer: Vo-Khang-Duy Pham checks coverage and rule-table completeness.
 \subsection{Rule Coverage, Conflicts, and Sensitivity}
-The fuzzy model successfully covers the entire input domain ($[0, 40]^\circ\text{C} \times [0, 100]\%$). Because adjacent membership functions overlap, every valid input pair triggers at least one rule with a non-zero firing strength, preventing undefined outputs. 
+The fuzzy model successfully covers the entire input domain ($[0, 40]^\circ\text{C} \times [0, 100]\%$).
+Because adjacent membership functions overlap, every valid input pair triggers at least one rule with a non-zero firing strength, preventing undefined outputs.
 
-When overlapping regions activate multiple rules with different consequents (conflicts), the maximum aggregation operator evaluates them concurrently. As demonstrated in Case 2 (Table \ref{tab:comparison}), inputs in the overlap regions of Cool/Warm and Normal/Wet activate rules suggesting Slow, Medium, and Fast commands simultaneously. The maximum operator retains the highest clipped membership at each output value; the centroid then converts the combined envelope into a command. Repeating an identical rule does not increase its contribution, because max aggregation does not add rule strengths. However, rules supporting different output regions can still change the centroid. Aggregation combines their outputs but does not determine whether the underlying rules are appropriate.
+When overlapping regions activate multiple rules with different consequents (conflicts), the maximum aggregation operator evaluates them concurrently.
+As demonstrated in Case 2 (Table \ref{tab:comparison}), inputs in the overlap regions of Cool/Warm and Normal/Wet activate rules suggesting Slow, Medium, and Fast commands simultaneously.
+The maximum operator retains the highest clipped membership at each output value; the centroid then converts the combined envelope into a command.
+Repeating an identical rule does not increase its contribution, because max aggregation does not add rule strengths.
+However, rules supporting different output regions can still change the centroid.
+Aggregation combines their outputs but does not determine whether the underlying rules are appropriate.
 
-The sensitivity study (Case 3) highlights the model's responsiveness to parameter changes. Shifting the $A_3$ (Hot) membership boundary lowered the activation threshold for the Fast consequent, increasing the centroid output from $50.00\%$ to $67.50\%$. This comparison shows the effect of the chosen boundary shift, but does not establish how smoothly the output changes as the boundary varies. Finally, the Slow and Fast output sets spread membership over a range of command values, so their centroids lie inside the output domain rather than at exactly $0\%$ or $100\%$. The discrete centroid grid resolution (11 points) also affects the calculated values, as discussed in Section~\ref{sec:limitations}.
+The sensitivity study (Case 3) highlights the model's responsiveness to parameter changes.
+Shifting the $A_3$ (Hot) membership boundary lowered the activation threshold for the Fast consequent, increasing the centroid output from $50.00\%$ to $67.50\%$.
+This comparison shows the effect of the chosen boundary shift, but does not establish how smoothly the output changes as the boundary varies.
+Finally, the Slow and Fast output sets spread membership over a range of command values, so their centroids lie inside the output domain rather than at exactly $0\%$ or $100\%$.
+The discrete centroid grid resolution (11 points) also affects the calculated values, as discussed in Section~\ref{sec:limitations}.
 
-% Owner: Vo-Khang-Duy Pham.
 \subsection{Limitations and Applicability}
 \label{sec:limitations}
-The fan-speed example shows how linguistic rules can lead to a numerical
-recommendation. To understand where this approach could be useful, we
-also need to consider the assumptions behind the model and what the
-results can tell us about a real system.
+The fan-speed example shows how linguistic rules can lead to a numerical recommendation.
+To understand where this approach could be useful, we also need to consider the assumptions behind the model and what the results can tell us about a real system.
 
-The recommendations depend on how the membership functions and rules are
-chosen. In this example, they reflect qualitative assumptions about
-comfort rather than measurements from users or a physical room. Other
-reasonable choices could produce different commands, as the sensitivity
-experiment shows.
+The recommendations depend on how the membership functions and rules are chosen.
+In this example, they reflect qualitative assumptions about comfort rather than measurements from users or a physical room.
+Other reasonable choices could produce different commands, as the sensitivity experiment shows.
 
 The model also considers temperature and humidity only at a given moment.
-It does not describe how a room responds after the fan speed changes or
-account for room size, heat sources, thermal inertia, and airflow. The
-results therefore explain how the rules produce a recommendation, but do
-not establish how well that recommendation would work in practice.
+It does not describe how a room responds after the fan speed changes or account for room size, heat sources, thermal inertia, and airflow.
+The results therefore explain how the rules produce a recommendation, but do not establish how well that recommendation would work in practice.
 
 A lower command percentage does not necessarily mean lower energy use.
-Assessing energy savings would require a model or measurements of the
-fan's power consumption over time. Similarly, closed-loop stability cannot
-be established without considering the room dynamics and feedback from
-sensors.
+Assessing energy savings would require a model or measurements of the fan's power consumption over time.
+Similarly, closed-loop stability cannot be established without considering the room dynamics and feedback from sensors.
 
 Finally, the centroid is calculated using only $M=11$ output points.
-This keeps the worked example easy to follow, but the grid spacing affects
-the resulting command. As a numerical check, using the same weighted-sum
-formula on $M=1001$ equally spaced points gives $20.39\%$, $50.00\%$,
-$50.00\%$, $78.34\%$, and $79.61\%$ for the five original cases.
-The largest difference from the 11-point results is about $2.88$
-percentage points in Case 4. The main comparison therefore applies to
-the stated grid; its two decimal places should not be interpreted as
-physical accuracy.
+This keeps the worked example easy to follow, but the grid spacing affects the resulting command.
+As a numerical check, using the same weighted-sum formula on $M=1001$ equally spaced points gives $20.39\%$, $50.00\%$, $50.00\%$, $78.34\%$, and $79.61\%$ for the five original cases.
+The largest difference from the 11-point results is about $2.88$ percentage points in Case 4.
+The main comparison therefore applies to the stated grid; its two decimal places should not be interpreted as physical accuracy.
 
-% Owner: Bao-Minh-Triet Nguyen. Base conclusions on verified team results.
 \section{Conclusion}
 \label{sec:conclusion}
-The statement ``temperature is high'' determines a fan-speed recommendation
-only after its membership function and associated rules are specified.
-Membership expresses how strongly an input belongs to a linguistic
-category, rather than the probability of an event. The recommender uses
-three fuzzy sets per variable and nine rules to map temperature and
-humidity to a fan-speed command.
-In the proposed Mamdani model, temperature and humidity membership grades
-set rule firing strengths; clipped consequents are combined by maximum
-aggregation, and a discrete centroid converts the combined output into
-one command. This provides an inspectable numerical interpretation of
-linguistic instructions, including cases in which several descriptions
-apply simultaneously.
+The statement ``temperature is high'' determines a fan-speed recommendation only after its membership function and associated rules are specified.
+Membership expresses how strongly an input belongs to a linguistic category, rather than the probability of an event.
+The recommender uses three fuzzy sets per variable and nine rules to map temperature and humidity to a fan-speed command.
+In the proposed Mamdani model, temperature and humidity membership grades set rule firing strengths; clipped consequents are combined by maximum aggregation, and a discrete centroid converts the combined output into one command.
+This provides an inspectable numerical interpretation of linguistic instructions, including cases in which several descriptions apply simultaneously.
 
-The worked example at $(20^\circ\text{C},60\%)$ demonstrates the complete
-process: four rules fire at $0.50$, the aggregated membership equals
-$0.50$ at every output-grid point, and the centroid is
-$275.00/5.50=50.00\%$. In the five-case comparison, the fuzzy recommender
-matches the crisp baseline in two cases and produces different commands
-in the other three. The differences reflect the specified output sets
-and aggregation procedure; they do not by themselves demonstrate better
-control performance.
+The worked example at $(20^\circ\text{C},60\%)$ demonstrates the complete process: four rules fire at $0.50$, the aggregated membership equals $0.50$ at every output-grid point, and the centroid is $275.00/5.50=50.00\%$.
+In the five-case comparison, the fuzzy recommender matches the crisp baseline in two cases and produces different commands in the other three.
+The differences reflect the specified output sets and aggregation procedure; they do not by themselves demonstrate better control performance.
 
-The sensitivity experiment also shows why membership parameters must be
-reported explicitly. Shifting Hot from $[25,35,40,40]$ to
-$[20,30,40,40]$ raises the command at $(25^\circ\text{C},50\%)$ from
-$50.00\%$ to $67.50\%$, an increase of $17.50$ percentage points.
-At $(32^\circ\text{C},85\%)$, the increase is approximately $1.01$
-percentage points, while the other three evaluated cases are unchanged.
-Thus, the same parameter adjustment has markedly different effects
-across the tested conditions.
+The sensitivity experiment also shows why membership parameters must be reported explicitly.
+Shifting Hot from $[25,35,40,40]$ to $[20,30,40,40]$ raises the command at $(25^\circ\text{C},50\%)$ from $50.00\%$ to $67.50\%$, an increase of $17.50$ percentage points.
+At $(32^\circ\text{C},85\%)$, the increase is approximately $1.01$ percentage points, while the other three evaluated cases are unchanged.
+Thus, the same parameter adjustment has markedly different effects across the tested conditions.
 
-The principal limitation is that this is a static, heuristically designed
-recommender. Its five evaluation cases and discrete centroid calculation
-do not establish comfort improvements, energy savings, or closed-loop
-stability. A concrete next step is to connect the rule base to a simulated
-room-and-fan dynamic model and compare it with the crisp baseline under
-the same disturbance sequence, using predefined comfort and energy
-metrics. Such an evaluation would test whether the interpretable command
-mapping translates into useful behavior over time.
+The principal limitation is that this is a static, heuristically designed recommender.
+Its five evaluation cases and discrete centroid calculation do not establish comfort improvements, energy savings, or closed-loop stability.
+A concrete next step is to connect the rule base to a simulated room-and-fan dynamic model and compare it with the crisp baseline under the same disturbance sequence, using predefined comfort and energy metrics.
+Such an evaluation would test whether the interpretable command mapping translates into useful behavior over time.
 
 \section*{AI Use and Other Tools}
 AI tools assisted with drafting, editing, and reviewing the report.
-Python libraries, including NumPy and Matplotlib, supported numerical
-calculations and figure generation. Calculations were checked against
-the stated membership functions and rules, and cited claims were reviewed
-against the original sources. These checks verify consistency within the
-model rather than its performance in a physical system.
+Python libraries, including NumPy and Matplotlib, supported numerical calculations and figure generation.
+Calculations were checked against the stated membership functions and rules, and cited claims were reviewed against the original sources.
+These checks verify consistency within the model rather than its performance in a physical system.
 
-% All authors supply citations for their own material.
-% Minh-Thuan Le checks paper-reference metadata; Triet checks integration.
 \begin{thebibliography}{00}
 \bibitem{zadeh1965}
 L. A. Zadeh, ``Fuzzy sets,'' \emph{Information and Control},
@@ -553,11 +481,5 @@ Accessed: Nov. 8, 2026.
 
 \end{thebibliography}
 
-% Optional appendix: uncomment if detailed calculations or code are needed.
-% \appendices
-% \section{Detailed Calculations and Reproducibility}
-% \placeholder{Provide centroid grid values, additional hand calculations,
-% or code and execution instructions. Appendices do not count toward the
-% required 6--10 content pages.}
 
 \end{document}
