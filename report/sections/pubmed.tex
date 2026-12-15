@@ -1,0 +1,110 @@
+% Owner: Member 4 (phase 2). Numbers come from PubMed.ipynb outputs or results/PubMed/*.csv.
+% Plots stay in the notebook; cite them as "(notebook, Section 2.x)".
+\section{Results on PubMed}
+\label{sec:pubmed}
+
+\subsection{Graph Exploration}
+
+\begin{table}[!t]
+\centering
+\caption{PubMed Graph Statistics}
+\label{tab:pubmed-graph}
+\begin{tabular}{@{}lr@{}}
+\toprule
+Statistic & Value \\
+\midrule
+Undirected edges & \tbd \\
+Average degree & \tbd \\
+Connected components & \tbd \\
+Largest component (nodes) & \tbd \\
+Isolated nodes & \tbd \\
+Edge homophily ratio $h$ & \tbd \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\todo{Class balance across whole graph / train / val / test; shape of the degree distribution (heavy-tailed?); how a GCN vs an MLP classifies isolated nodes; what $h$ predicts about the usefulness of the graph.}
+
+\subsection{MLP Baseline}
+
+\todo{Selected hidden size and $\alpha$, validation accuracy, test accuracy (mean $\pm$ std).}
+
+\subsection{GCN from Scratch}
+
+\todo{Test accuracy with the starting configuration; what the training curves show (convergence epoch, overfitting, gap between training and validation accuracy).}
+
+\subsection{Library Models and Tuning}
+
+\begin{table}[!t]
+\centering
+\caption{PubMed: Selected Hyperparameters (Best Mean Validation Accuracy)}
+\label{tab:pubmed-tuning}
+\setlength{\tabcolsep}{3pt}
+\begin{tabular}{@{}lrrrrr@{}}
+\toprule
+Model & Hidden & Dropout & LR & WD & Val.\ acc.\ (\%) \\
+\midrule
+Our GCN  & \tbd & \tbd & \tbd & \tbd & \tbd \\
+GCNConv  & \tbd & \tbd & \tbd & \tbd & \tbd \\
+\todo{GAT} & \tbd & \tbd & \tbd & \tbd & \tbd \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\todo{Gap between our GCN and GCNConv at the same configuration; if it exceeds 2 pp, the cause. Full tuning table is in the notebook.}
+
+\subsection{Depth and Over-Smoothing}
+
+\begin{table}[!t]
+\centering
+\caption{PubMed: Effect of GCN Depth $L$}
+\label{tab:pubmed-depth}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+$L$ & 1 & 2 & 4 & 8 & 16 \\
+\midrule
+Test acc.\ (\%) & \tbd & \tbd & \tbd & \tbd & \tbd \\
+Mean cosine sim. & \tbd & \tbd & \tbd & \tbd & \tbd \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\todo{Explain the trend with the receptive field: after $L$ layers a node averages over its $L$-hop neighbourhood, so representations converge.}
+
+\subsection{Fewer Labels}
+
+\begin{table}[!t]
+\centering
+\caption{PubMed: Test Accuracy (\%) with $k$ Labels per Class}
+\label{tab:pubmed-labels}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+$k$ & 1 & 2 & 5 & 10 & 20 \\
+\midrule
+MLP & \tbd & \tbd & \tbd & \tbd & \tbd \\
+GCN & \tbd & \tbd & \tbd & \tbd & \tbd \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\todo{For which $k$ the graph helps most, and why.}
+
+\subsection{Evaluation and Insights}
+
+\begin{table}[!t]
+\centering
+\caption{PubMed: Test Accuracy (\%), Mean $\pm$ Std over 10 Seeds}
+\label{tab:pubmed-results}
+\begin{tabular}{@{}lc@{}}
+\toprule
+Model & Test accuracy \\
+\midrule
+MLP & \tbd \\
+Our GCN & \tbd \\
+GCNConv & \tbd \\
+\todo{GAT} & \tbd \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\todo{Classification reports and confusion matrices (best run by validation accuracy): which classes improve or are confused. t-SNE: how separated the classes are for GCN vs MLP. Where the graph helps or hurts: accuracy by degree bucket and by neighbour-label agreement.}

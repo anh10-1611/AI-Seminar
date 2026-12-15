@@ -1,0 +1,60 @@
+% Owner: Triet (phase 1). Replace each \todo once Source/ is final.
+\section{Method and Protocol}
+\label{sec:method}
+
+\subsection{Datasets and Evaluation Protocol}
+\label{sec:protocol}
+
+Table~\ref{tab:datasets} summarises the three Planetoid citation graphs~\cite{yang2016planetoid,sen2008collective}. A node is a paper, an edge is a citation, features are bag-of-words vectors, and the label is the paper's topic. We use the standard public split (20 labelled nodes per class for training, 500 validation and 1{,}000 test nodes) in the transductive setting. The model sees all nodes, edges and features, but the loss uses training labels only.
+
+\begin{table}[!t]
+\centering
+\caption{Datasets and Public Splits}
+\label{tab:datasets}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+Dataset & Nodes & Features & Classes & Train & Val & Test \\
+\midrule
+Cora     & 2{,}708  & 1{,}433 & 7 & 140 & 500 & 1{,}000 \\
+CiteSeer & 3{,}327  & 3{,}703 & 6 & 120 & 500 & 1{,}000 \\
+PubMed   & 19{,}717 & 500     & 3 & 60  & 500 & 1{,}000 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+Every accuracy is the mean $\pm$ standard deviation over 10 runs with seeds $0,\dots,9$. Validation labels are used only for model selection and early stopping; test labels only for the final evaluation. \todo{State the feature normalisation (row-normalised, as in~\cite{kipf2017gcn}) and apply it to all models.}
+
+\subsection{GCN Implementation}
+\label{sec:gcn-impl}
+
+A GCN layer computes $H^{(\ell+1)} = \sigma(\Ahat H^{(\ell)} W^{(\ell)})$ with
+\begin{equation}
+\Ahat = \tilde{D}^{-1/2} \tilde{A} \tilde{D}^{-1/2}, \quad \tilde{A} = A + I, \quad \tilde{D}_{ii} = \textstyle\sum_j \tilde{A}_{ij},
+\label{eq:ahat}
+\end{equation}
+and the two-layer model is $Z = \mathrm{softmax}(\Ahat\, \mathrm{ReLU}(\Ahat X W^{(0)})\, W^{(1)})$~\cite{kipf2017gcn}. Replacing $\Ahat$ by $I$ gives a two-layer MLP, so the multiplication by $\Ahat$ is the only difference between the two models.
+
+\textit{Building $\Ahat$.} \todo{Describe the steps in gcn.py: start from \texttt{edge\_index}, add self-loops, compute degrees by a scatter-sum, weight each edge $(i,j)$ by $1/\sqrt{\tilde d_i \tilde d_j}$, build a \texttt{torch.sparse\_coo\_tensor}, multiply with \texttt{torch.sparse.mm}.}
+
+\textit{Why sparse.} A dense $\Ahat$ for PubMed has $19{,}717^2 = 388{,}760{,}089$ entries; at 4 bytes per float32 entry that is $1.555 \times 10^{9}$ bytes $\approx 1.55$~GB (1.45~GiB). The sparse COO form stores only the $\mathrm{nnz} = 2|E| + n$ non-zeros (each undirected edge twice, plus self-loops), each with two int64 indices and one float32 value (20 bytes). \todo{Insert PubMed's nnz and the resulting size in MB from the notebook.}
+
+\textit{Sanity check.} \todo{The 4-node graph, $\Ahat$ computed by hand, and the code output; they agree to $10^{-6}$.}
+
+\textit{Training.} Adam, cross-entropy on training nodes only, starting configuration of~\cite{kipf2017gcn}: 16 hidden units, dropout 0.5, learning rate 0.01, weight decay $5\times10^{-4}$, 200 epochs. \todo{Early stopping or best-epoch rule on validation accuracy; weight initialisation; whether weight decay applies to both layers.}
+
+\subsection{Baseline and Library Models}
+
+The baseline is scikit-learn's \texttt{MLPClassifier}~\cite{pedregosa2011sklearn} trained on the features of the training nodes only, with the hidden size and $L_2$ strength $\alpha$ tuned on validation. The library models use PyTorch Geometric~\cite{fey2019pyg}: \texttt{GCNConv} with the configuration of Section~\ref{sec:gcn-impl}, and \todo{GATConv~\cite{velickovic2018gat} / SAGEConv~\cite{hamilton2017sage}}.
+
+\subsection{Hyperparameter Tuning}
+
+For each model we tune hidden units, dropout, learning rate and weight decay on the validation set. \todo{Grid values.} The configuration with the highest mean validation accuracy over the 10 seeds is selected; the test set is not used for any decision.
+
+\subsection{Experiments}
+
+\textit{Depth.} GCNs with $L \in \{1,2,4,8,16\}$ layers and all other settings fixed. We report mean test accuracy and the average cosine similarity of output vectors over 10{,}000 random node pairs, a measure of over-smoothing~\cite{li2018deeper}. \todo{Which output: logits or last hidden layer.}
+
+\textit{Analysis.} The edge homophily ratio $h$, the fraction of edges joining two nodes with the same label~\cite{zhu2020beyond}, measures how much the graph agrees with the labels. Learned representations are projected to 2-D with t-SNE~\cite{vandermaaten2008tsne}.
+
+\textit{Fewer labels.} Training sets of $k \in \{1,2,5,10,20\}$ labelled nodes per class, resampled per seed from nodes outside the validation and test sets. Validation and test sets are unchanged; the MLP and GCN keep their selected hyperparameters.

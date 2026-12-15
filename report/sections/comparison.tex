@@ -1,0 +1,21 @@
+% Owner: Triet (phase 3). Spec: relate GCN-over-MLP gain to homophily and number of labelled nodes.
+\section{Cross-Dataset Comparison}
+\label{sec:comparison}
+
+\begin{table}[!t]
+\centering
+\caption{GCN Gain over the MLP Baseline}
+\label{tab:comparison}
+\setlength{\tabcolsep}{4pt}
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Dataset & $h$ & Labelled & MLP (\%) & GCN (\%) & Gain (pp) \\
+\midrule
+Cora     & \tbd & 140 & \tbd & \tbd & \tbd \\
+CiteSeer & \tbd & 120 & \tbd & \tbd & \tbd \\
+PubMed   & \tbd & 60  & \tbd & \tbd & \tbd \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\todo{Relate the gain to the homophily ratio (graphs where neighbours share labels gain more) and to the labelled-node count (fewer labels leave more room for propagation; cf.\ the fewer-labels experiments). Mention confounders: feature dimension and informativeness, isolated nodes (CiteSeer), class count. Three datasets do not establish a trend; phrase conclusions accordingly.}

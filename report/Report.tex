@@ -1,0 +1,67 @@
+% CS420 Project 2 report. Build: report/build.ps1 (pdflatex -> bibtex -> pdflatex x2).
+% Writing rules for this folder: report/AGENTS.md.
+\documentclass[conference,a4paper]{IEEEtran}
+
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{cite}
+\usepackage{amsmath,amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+
+% Visible placeholder; the final PDF must contain none (grep for \todo before submitting).
+\newcommand{\todo}[1]{\textcolor{red}{[TODO: #1]}}
+% Missing number in a results table.
+\newcommand{\tbd}{\textcolor{red}{--}}
+% mean +- std, e.g. \pmstd{81.5}{0.5}
+\newcommand{\pmstd}[2]{$#1 \pm #2$}
+\newcommand{\Ahat}{\hat{A}}
+
+\begin{document}
+
+\title{Graph Convolutional Networks for Semi-Supervised Node Classification on Citation Graphs}
+
+\author{
+\IEEEauthorblockN{Bao-Minh-Triet Nguyen}
+\IEEEauthorblockA{\textit{Student ID: \todo{ID}}}
+\and
+\IEEEauthorblockN{Minh-Thuan Le}
+\IEEEauthorblockA{\textit{Student ID: \todo{ID}}}
+\and
+\IEEEauthorblockN{Vo-Khang-Duy Pham}
+\IEEEauthorblockA{\textit{Student ID: \todo{ID}}}
+\and
+\IEEEauthorblockN{\todo{Member 4 name}}
+\IEEEauthorblockA{\textit{Student ID: \todo{ID}}}
+\and
+\IEEEauthorblockA{\textit{Faculty of Information Technology, University of Science, VNU-HCM}}
+}
+
+\maketitle
+
+\begin{abstract}
+\todo{Phase 3 (Triet), 150--200 words: task, models compared, protocol (10 seeds, public split), headline accuracies on the three datasets, main findings on depth, label scarcity and homophily.}
+\end{abstract}
+
+\begin{IEEEkeywords}
+graph neural networks, graph convolutional networks, node classification, semi-supervised learning, over-smoothing, homophily
+\end{IEEEkeywords}
+
+\input{sections/introduction}
+\input{sections/team}
+\input{sections/method}
+\input{sections/cora}
+\input{sections/citeseer}
+\input{sections/pubmed}
+\input{sections/comparison}
+\input{sections/conclusion}
+
+\bibliographystyle{IEEEtran}
+\bibliography{references}
+
+\appendices
+\input{sections/appendix}
+
+\end{document}

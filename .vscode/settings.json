@@ -16,11 +16,21 @@
         "-output-directory=%OUTDIR%",
         "%DOC_EXT%"
       ]
+    },
+    {
+      "name": "bibtex",
+      "command": "bibtex",
+      "cwd": "%DIR%",
+      "args": ["%DOCFILE%"]
     }
   ],
   "latex-workshop.latex.recipes": [
     {
-      "name": "pdflatex twice",
+      "name": "pdflatex -> bibtex -> pdflatex x2 (report/)",
+      "tools": ["pdflatex", "bibtex", "pdflatex", "pdflatex"]
+    },
+    {
+      "name": "pdflatex twice (legacy/)",
       "tools": ["pdflatex", "pdflatex"]
     }
   ],

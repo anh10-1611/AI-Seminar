@@ -1,111 +1,67 @@
-# AI Seminar: Fuzzy Logic and Mamdani Inference
+# CS420 Project 2: Graph Neural Networks
 
-The report is in [`src/main.tex`](src/main.tex). It uses the included `src/IEEEtran.cls` and A4 conference layout. Task assignments are visible in the report and also recorded in [`workload.md`](workload.md).
+Node classification on Cora, CiteSeer and PubMed with an MLP baseline, a GCN written from scratch, and PyTorch Geometric models. The assignment is [docs/AI 24TT - Project 2.pdf](docs/AI%2024TT%20-%20Project%202.pdf); its requirements, open questions and pitfalls are in [docs/AUDIT.md](docs/AUDIT.md).
 
-## 1. Install VS Code and the LaTeX extension
+The earlier fuzzy-logic seminar is archived in [legacy/](legacy/).
 
-1. Download and install [Visual Studio Code for Windows](https://code.visualstudio.com/download), or update your existing installation.
-2. Open VS Code and press **Ctrl+Shift+X** to open Extensions.
-3. Search for **LaTeX Workshop**, published by **James Yu**, and click **Install**. Check the extension ID is `James-Yu.latex-workshop`. You can also use its [official Marketplace page](https://marketplace.visualstudio.com/items?itemName=James-Yu.latex-workshop).
+## Where things live
 
-The extension provides editor and PDF-preview features. Install MiKTeX next to supply the actual compiler.
+| What | Where | Why |
+| --- | --- | --- |
+| Shared code (`gcn.py`, `workspace.py`), `requirements.txt` | git: [Source/](Source/) | Reviewed, versioned, imported by all three notebooks |
+| Notebooks `Cora.ipynb`, `CiteSeer.ipynb`, `PubMed.ipynb` | Google Drive: `notebooks/` | One copy everyone opens in Colab; outputs make them heavy for git |
+| Datasets, tuning tables, figures, checkpoints | Google Drive: `data/`, `results/`, `figures/`, `checkpoints/` | Kept out of git; survive Colab disconnects |
+| Notebook skeleton | git: [templates/dataset_template.ipynb](templates/dataset_template.ipynb) | Source for the three notebooks on Drive |
+| Report (IEEE LaTeX, one section file per owner) | git: [report/](report/) | Built locally with `report/build.ps1` → `report/Report.pdf` |
+| Who does what | [docs/WORKPLAN.md](docs/WORKPLAN.md) | Phase 1 Triet → phase 2 three members in parallel → phase 3 |
+| Rules for AI agents (notebooks, report) | [AGENTS.md](AGENTS.md), [report/AGENTS.md](report/AGENTS.md) | Also loaded by Claude Code through `CLAUDE.md` |
 
-## 2. Download and install MiKTeX
+Shared Drive folder, [CS420-Project2-GNN](https://drive.google.com/drive/folders/1utKS7mOvq-BPqBECPbdIPbG88qaBNlLH) (members need to be given access):
 
-1. Open the [official MiKTeX download page](https://miktex.org/download), select Windows, and download the Basic MiKTeX Installer.
-2. Run the installer, review the license, and choose a **private installation for your user account**.
-3. Keep the default installation folder unless you need a different location.
-4. Select **A4** as the preferred paper size.
-5. Set missing-package installation to **Always** so required packages can download during compilation. This needs an internet connection.
-6. Finish the installation. See the [official Windows installation instructions](https://miktex.org/howto/install-miktex) if the installer screens differ.
+```
+CS420-Project2-GNN/
+├── notebooks/     Cora.ipynb  CiteSeer.ipynb  PubMed.ipynb
+├── data/          Planetoid downloads (created automatically)
+├── results/       CSV/JSON: tuning grids, per-seed accuracies
+├── figures/
+└── checkpoints/
+```
 
-Open **MiKTeX Console** from the Windows Start menu. Under **Updates**, choose **Check for Updates**, then **Update now**. Under **Settings → General**, confirm automatic installation of missing packages is enabled. These controls are described in the [MiKTeX Console guide](https://miktex.org/howto/miktex-console).
+## How the Drive hook works
 
-Completely close and reopen VS Code after installation so it receives the updated executable search path.
+Each notebook starts with two cells from the template:
 
-## 3. Check that the compiler is available
+1. **Bootstrap.** Only in Colab: installs `torch_geometric`, clones this public repo (or pulls the latest code when rerun), and puts `Source/` on the import path. Elsewhere it does nothing.
+2. **Setup.** `paths = get_paths()` from [Source/workspace.py](Source/workspace.py) mounts Drive in Colab, or finds Google Drive for desktop locally, and returns `paths.data`, `paths.results` and the other folders. If no Drive is found, it falls back to `./data` and similar folders next to the notebook. The grader gets that fallback, so the submitted notebooks run without Drive.
 
-In VS Code, open **Terminal → New Terminal** and use PowerShell:
+To force a location, set the environment variable `P2_DRIVE_ROOT` to the folder's path.
+
+## One-time setup, per team member
+
+1. **Drive folder.** One person creates `CS420-Project2-GNN` in their My Drive and shares it with the team as Editor. Everyone else opens *Shared with me*, right-clicks the folder, and chooses **Organize → Add shortcut → My Drive**. Without the shortcut, Colab can't see the folder at `/content/drive/MyDrive/...`.
+2. **Optional: local work.** Install [Google Drive for desktop](https://www.google.com/drive/download/); the hook finds `G:\My Drive\CS420-Project2-GNN` (any drive letter) automatically. To run Jupyter locally on a notebook stored on Drive, set `P2_SOURCE_DIR` to this repo's `Source` folder and install `pip install -r Source/requirements.txt`.
+
+## Working rules
+
+- Edit notebooks only on Drive (open them with Colab). Don't make local copies that drift.
+- Colab doesn't merge edits: two people saving the same notebook overwrites one person's changes. Give each notebook one owner at a time.
+- Shared logic goes in `Source/*.py` through git, not copy-pasted between notebooks. After pushing a change, set `BRANCH` in the bootstrap cell, then rerun the notebook or restart the runtime to pull it.
+- Write long-running outputs (tuning grids) to `paths.results` and skip configurations already present, so a Colab disconnect doesn't lose finished work.
+
+## Building the report
 
 ```powershell
-pdflatex --version
-where.exe pdflatex
+powershell -ExecutionPolicy Bypass -File report/build.ps1
 ```
 
-The first command should print version information; the second should show the executable's location. If either fails, follow the PATH troubleshooting below before building.
+In VS Code, choose the recipe **pdflatex -> bibtex -> pdflatex x2 (report/)** with `report/Report.tex` open. Needs MiKTeX (setup steps in [legacy/README.md](legacy/README.md)). The script prints how many `\todo`/`\tbd` placeholders remain.
 
-## 4. Set up the workspace JSON file
+## Submitting
 
-1. Choose **File → Open Folder** and open the project root, `AI Seminar`, containing `README.md`, `docs`, and `src`.
-2. Press **Ctrl+Shift+P** and run **Preferences: Open Workspace Settings (JSON)**. For a single-folder workspace, this opens or creates `.vscode/settings.json`.
-3. Paste the configuration below and save. If settings already exist, merge these entries into the existing outer `{ ... }` object; preserve unrelated settings. Workspace settings are documented in the [VS Code settings guide](https://code.visualstudio.com/docs/configure/settings).
-
-```json
-{
-  "latex-workshop.latex.autoBuild.run": "never",
-  "latex-workshop.latex.outDir": "%DIR%",
-  "latex-workshop.latex.recipe.default": "first",
-  "latex-workshop.view.pdf.viewer": "tab",
-  "latex-workshop.latex.tools": [
-    {
-      "name": "pdflatex",
-      "command": "pdflatex",
-      "cwd": "%DIR%",
-      "args": [
-        "-synctex=1",
-        "-interaction=nonstopmode",
-        "-file-line-error",
-        "-halt-on-error",
-        "-output-directory=%OUTDIR%",
-        "%DOC_EXT%"
-      ]
-    }
-  ],
-  "latex-workshop.latex.recipes": [
-    {
-      "name": "pdflatex twice",
-      "tools": ["pdflatex", "pdflatex"]
-    }
-  ]
-}
-```
-
-This recipe runs in the main file's directory and writes output there. Two passes resolve the report's cross-references and inline bibliography. Automatic builds are disabled; build manually after saving. The placeholders and recipe settings follow the [LaTeX Workshop compilation guide](https://github.com/James-Yu/LaTeX-Workshop/wiki/Compile).
-
-This project does not currently use a `.bib` file, so no BibTeX step is needed. The custom recipe calls `pdflatex` directly and does not require Perl. LaTeX Workshop's default `latexmk` recipe does require Perl with MiKTeX; see its [installation requirements](https://github.com/James-Yu/LaTeX-Workshop/wiki/Install).
-
-## 5. Build and view the report
-
-1. Open **`src/main.tex`**, not `conference_101719.tex`, which is the original template.
-2. Save with **Ctrl+S**.
-3. Press **Ctrl+Alt+B**, or run **LaTeX Workshop: Build LaTeX project** from the Command Palette. If selecting a recipe explicitly, choose **pdflatex twice**. See the [build command documentation](https://github.com/James-Yu/LaTeX-Workshop/wiki/Compile#building-the-document).
-4. Allow the first build time to download any missing packages. Check **View → Output → LaTeX Workshop** for progress or errors.
-5. After a successful build, run **LaTeX Workshop: View LaTeX PDF file** from the Command Palette. The PDF opens in a VS Code tab with the configuration above. See the [PDF viewer documentation](https://github.com/James-Yu/LaTeX-Workshop/wiki/View).
-
-The generated report is **`src/main.pdf`**. Auxiliary files such as `main.aux`, `main.log`, and `main.synctex.gz` are also generated in `src`. Save and rebuild after edits to refresh the PDF.
-
-### Build from PowerShell instead
-
-Starting in the project root:
+Download the three executed notebooks from Drive (or use the Drive for desktop folder), build the report PDF, then:
 
 ```powershell
-Set-Location -LiteralPath '.\src'
-pdflatex -synctex=1 -interaction=nonstopmode -file-line-error -halt-on-error main.tex
-pdflatex -synctex=1 -interaction=nonstopmode -file-line-error -halt-on-error main.tex
+python scripts/make_submission.py --ids <StudentID1_StudentID2_StudentID3> --notebooks "<notebooks folder>" --report report/Report.pdf
 ```
 
-Run the second pass only after the first succeeds. Keep `IEEEtran.cls` beside `main.tex`.
-
-## Troubleshooting
-
-| Problem | What to do |
-| --- | --- |
-| `pdflatex` is not recognized, or `spawn pdflatex ENOENT` | Restart VS Code first. If it still fails, locate the folder containing `pdflatex.exe` in your MiKTeX installation. Open Windows **Edit environment variables for your account**, edit the user **Path**, and add that folder. A common per-user location is `%LOCALAPPDATA%\Programs\MiKTeX\miktex\bin\x64`; verify your actual location. Restart VS Code and rerun the compiler checks. |
-| A package or `.sty` file is missing | Check the internet connection, enable automatic package installation in MiKTeX Console, and check for updates. Rebuild. If using prompted installation, check for a MiKTeX dialog waiting behind VS Code. |
-| A Perl or `latexmk` error appears | Select **pdflatex twice** and confirm the workspace JSON is saved. This guide's recipe does not invoke `latexmk`. |
-| `IEEEtran.cls` cannot be found | Confirm `src/IEEEtran.cls` exists and build `src/main.tex`. For terminal builds, change into `src` first. |
-| The PDF contains sample conference-template text | Activate `src/main.tex` and rebuild; make sure you view `main.pdf`, not `conference_101719.pdf`. |
-| References display `??` | Finish both passes. If they remain unresolved, inspect the log for undefined labels or citations. |
-| The build fails or the PDF remains unchanged | Read the first compiler error in `src/main.log` or the LaTeX Workshop output channel, correct it, and rebuild. An older PDF can remain after a failed build. |
-
-The report currently includes intentional TODO placeholders and visible team-assignment notes. Fill in the content and remove drafting notes when preparing the final submission.
+The script assembles `dist/<ids>.zip` as `Source/{3 notebooks, *.py, requirements.txt}` plus `Report.pdf`, with no datasets. It warns about unexecuted notebook cells and about archives over 20 MB, which must be submitted as a Drive link instead.

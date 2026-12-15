@@ -1,0 +1,11 @@
+% Owner: Triet (phase 3 finalises; draft early).
+\section{Introduction}
+\label{sec:introduction}
+
+Many datasets come with relations between samples: papers cite papers, users follow users. A graph records these relations, and graph neural networks (GNNs) learn from node features and graph structure together. This report studies the graph convolutional network (GCN)~\cite{kipf2017gcn} for semi-supervised node classification. Only a few nodes of a graph are labelled, and the task is to predict the labels of the rest.
+
+The guiding question is whether knowing who is connected to whom improves classification over node features alone. We answer it on three citation networks from the Planetoid benchmark~\cite{yang2016planetoid}: Cora, CiteSeer and PubMed. We compare a graph-agnostic multilayer perceptron (MLP), a GCN implemented from scratch, the library \texttt{GCNConv} layer of PyTorch Geometric~\cite{fey2019pyg}, and \todo{GAT~\cite{velickovic2018gat} or GraphSAGE~\cite{hamilton2017sage}}.
+
+\todo{Contributions as 3--4 bullet points once results exist: from-scratch sparse GCN verified against GCNConv; tuned comparison over 10 seeds; depth and label-scarcity experiments; cross-dataset link between homophily and GCN gain.}
+
+Section~\ref{sec:team} lists the members and their work. Section~\ref{sec:method} describes the models and the evaluation protocol. Sections~\ref{sec:cora}--\ref{sec:pubmed} report results per dataset, Section~\ref{sec:comparison} compares the datasets, and Section~\ref{sec:conclusion} concludes. All visualisations are in the accompanying notebooks; this report gives the statistics and their interpretation.

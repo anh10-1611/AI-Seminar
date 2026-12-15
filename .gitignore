@@ -1,3 +1,16 @@
+# --- Project 2: data, outputs and notebooks live on Google Drive, not in git ---
+data/
+results/
+figures/
+checkpoints/
+dist/
+*.zip
+*.ipynb
+!templates/*.ipynb
+.ipynb_checkpoints/
+*.pt
+*.pth
+
 # LaTeX build files
 *.aux
 *.log
