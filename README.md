@@ -39,7 +39,14 @@ To force a location, set the environment variable `P2_DRIVE_ROOT` to the folder'
 ## One-time setup, per team member
 
 1. **Drive folder.** One person creates `CS420-Project2-GNN` in their My Drive and shares it with the team as Editor. Everyone else opens *Shared with me*, right-clicks the folder, and chooses **Organize → Add shortcut → My Drive**. Without the shortcut, Colab can't see the folder at `/content/drive/MyDrive/...`.
-2. **Optional: local work.** Install [Google Drive for desktop](https://www.google.com/drive/download/); the hook finds `G:\My Drive\CS420-Project2-GNN` (any drive letter) automatically. To run Jupyter locally on a notebook stored on Drive, set `P2_SOURCE_DIR` to this repo's `Source` folder and install `pip install -r Source/requirements.txt`.
+2. **Local development (for `Source/` work).** Create the virtual environment once, then run the tests:
+   ```powershell
+   python -m venv .venv
+   .venv\Scripts\pip install -r Source/requirements.txt pytest
+   .venv\Scripts\python -m pytest tests/
+   ```
+   Select `.venv` as the interpreter in VS Code. Cora and CiteSeer run in seconds on a CPU.
+3. **Optional: Drive on your PC.** Install [Google Drive for desktop](https://www.google.com/drive/download/); the hook finds `G:\My Drive\CS420-Project2-GNN` (any drive letter) automatically. To run Jupyter locally on a notebook stored on Drive, set `P2_SOURCE_DIR` to this repo's `Source` folder.
 
 ## Working rules
 
