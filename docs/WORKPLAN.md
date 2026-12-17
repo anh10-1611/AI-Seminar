@@ -45,7 +45,7 @@ Once all seven hold, merge to `master` and post in the team chat that phase 2 ca
 | --- | --- | --- | --- |
 | Thuan | `Cora.ipynb` | `report/sections/cora.tex` | Duy's notebook |
 | Duy | `CiteSeer.ipynb` | `report/sections/citeseer.tex` | Member 4's notebook |
-| Member 4 | `PubMed.ipynb` | `report/sections/pubmed.tex` | Thuan's notebook |
+| Phu | `PubMed.ipynb` | `report/sections/pubmed.tex` | Thuan's notebook |
 
 Each owner, on their dataset:
 
