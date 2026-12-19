@@ -91,6 +91,30 @@ class GCNLayer(nn.Module):
         return out if self.bias is None else out + self.bias
 
 
+class InputDropout(nn.Module):
+    """Dropout for the sparse-in-content, dense-in-storage feature matrix X.
+
+    Same distribution as F.dropout (dropping a zero changes nothing), but random numbers
+    are drawn only for the non-zero entries: Cora's X is 98.7 % zeros, and plain dropout
+    on it took about 80 % of the training time. X must not be modified in place.
+    """
+
+    def __init__(self, p: float) -> None:
+        super().__init__()
+        self.p = p
+        self._x: Tensor | None = None
+        self._nonzero: Tensor | None = None
+
+    def forward(self, x: Tensor) -> Tensor:
+        if not self.training or self.p == 0:
+            return x
+        if self._x is not x:
+            self._x, self._nonzero = x, x.reshape(-1).nonzero().squeeze(1)
+        out = torch.zeros(x.numel(), dtype=x.dtype, device=x.device)
+        out[self._nonzero] = F.dropout(x.reshape(-1)[self._nonzero], p=self.p, training=True)
+        return out.view_as(x)
+
+
 class GCN(nn.Module):
     """L-layer GCN returning logits (apply softmax / cross-entropy outside).
 
@@ -113,6 +137,7 @@ class GCN(nn.Module):
         dims = [in_dim] + [hidden_dim] * (num_layers - 1) + [out_dim]
         self.layers = nn.ModuleList(GCNLayer(d_in, d_out) for d_in, d_out in zip(dims[:-1], dims[1:]))
         self.dropout = dropout
+        self.input_dropout = InputDropout(dropout)
 
     def reset_parameters(self) -> None:
         for layer in self.layers:
@@ -130,7 +155,7 @@ class GCN(nn.Module):
         outputs = []
         h = x
         for i, layer in enumerate(self.layers):
-            h = F.dropout(h, p=self.dropout, training=self.training)
+            h = self.input_dropout(h) if i == 0 else F.dropout(h, p=self.dropout, training=self.training)
             h = layer(h, a_hat)
             if i < len(self.layers) - 1:
                 h = F.relu(h)

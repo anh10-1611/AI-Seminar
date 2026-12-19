@@ -5,7 +5,7 @@ import pytest
 import torch
 
 import gcn
-from gcn import GCN, adjacency_memory, normalized_adjacency, sanity_check
+from gcn import GCN, InputDropout, adjacency_memory, normalized_adjacency, sanity_check
 
 
 # --- Â -----------------------------------------------------------------------
@@ -81,6 +81,21 @@ def test_eval_is_deterministic_and_train_uses_dropout():
     out1 = model(x, a)
     torch.manual_seed(2)
     assert not torch.equal(out1, model(x, a))
+
+
+def test_input_dropout_behaves_like_dropout():
+    torch.manual_seed(0)
+    x = (torch.rand(400, 300) < 0.1).float() * 2.0
+    drop = InputDropout(0.4)
+    out = drop(x)
+    assert (out[x == 0] == 0).all()
+    kept = out[x != 0] != 0
+    assert kept.float().mean() == pytest.approx(0.6, abs=0.02)
+    assert torch.allclose(out[x != 0][kept], torch.tensor(2.0 / 0.6))  # rescaled by 1 / (1 - p)
+    assert not torch.equal(out, drop(x))  # fresh mask every call
+    other = torch.ones(3, 2)
+    assert drop(other).shape == (3, 2)  # a different X is re-indexed, not served from the cache
+    assert drop.eval()(x) is x
 
 
 def test_gradients_reach_every_parameter():
