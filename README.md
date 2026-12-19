@@ -11,7 +11,7 @@ The earlier fuzzy-logic seminar is archived in [legacy/](legacy/).
 | Shared code (see [Using `Source/`](#using-source-in-a-notebook)), `requirements.txt` | git: [Source/](Source/) | Reviewed, versioned, imported by all three notebooks |
 | Notebooks `Cora.ipynb`, `CiteSeer.ipynb`, `PubMed.ipynb` | Google Drive: `notebooks/` | One copy everyone opens in Colab; outputs make them heavy for git |
 | Datasets, tuning tables, figures, checkpoints | Google Drive: `data/`, `results/`, `figures/`, `checkpoints/` | Kept out of git; survive Colab disconnects |
-| Notebook skeleton | git: [templates/dataset_template.ipynb](templates/dataset_template.ipynb) | Source for the three notebooks on Drive |
+| Reference notebook, complete code for 2.1 to 2.6 | git: [templates/dataset_template.ipynb](templates/dataset_template.ipynb) | Source for the three notebooks on Drive |
 | Report (IEEE LaTeX, one section file per owner) | git: [report/](report/) | Built locally with `report/build.ps1` → `report/Report.pdf` |
 | Who does what | [docs/WORKPLAN.md](docs/WORKPLAN.md) | Phase 1 Triet → phase 2 three members in parallel → phase 3 |
 | Rules for AI agents (notebooks, report) | [AGENTS.md](AGENTS.md), [report/AGENTS.md](report/AGENTS.md) | Also loaded by Claude Code through `CLAUDE.md` |
@@ -54,6 +54,19 @@ To force a location, set the environment variable `P2_DRIVE_ROOT` to the folder'
 - Colab doesn't merge edits: two people saving the same notebook overwrites one person's changes. Give each notebook one owner at a time.
 - Shared logic goes in `Source/*.py` through git, not copy-pasted between notebooks. After pushing a change, set `BRANCH` in the bootstrap cell, then rerun the notebook or restart the runtime to pull it.
 - Write long-running outputs (tuning grids) to `paths.results` and skip configurations already present, so a Colab disconnect doesn't lose finished work.
+
+## Running your dataset's notebook
+
+The three notebooks are copies of one reference notebook. Only the `DATASET` line differs.
+
+1. Open your notebook on Drive with Colab. If it is missing or outdated, open the [reference notebook in Colab](https://colab.research.google.com/github/anh10-1611/AI-Seminar/blob/master/templates/dataset_template.ipynb) (works once it is on `master`), choose **File → Save a copy in Drive**, name it after your dataset and move it to `notebooks/`.
+2. In the setup cell, set `DATASET` to `"Cora"`, `"CiteSeer"` or `"PubMed"`.
+3. Trial: set `QUICK = True` in the settings cell and run all. It takes minutes and writes to separate `quick_...` folders.
+4. Real run: set `QUICK = False`, restart the session and run all. After a disconnect, run all again; finished runs are skipped.
+5. Replace every _TODO_ in the Findings cells with your own bullets that answer the questions and quote the printed numbers.
+6. Copy the numbers and insights to your section in `report/sections/`. `results/<DATASET>/comparison.csv` holds the model table.
+
+Need something extra for your dataset? Add cells at the end of the matching section. If all three notebooks would need it, change the template and `Source/` through a pull request instead.
 
 ## Using `Source/` in a notebook
 

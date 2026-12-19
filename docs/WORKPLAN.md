@@ -54,7 +54,7 @@ Each owner, on their dataset:
 - Logs their own GenAI use and key prompts in `report/sections/appendix.tex`.
 - Only edits `Source/` through a pull request reviewed by Triet. A change there affects all three notebooks; tell the others to rerun.
 
-Done criteria: the notebook runs top to bottom from a fresh runtime; every checklist box in the template is ticked; every number in the report section matches a cell output or a results CSV.
+Done criteria: the notebook runs top to bottom from a fresh runtime; `QUICK` is `False` and no TODO is left in the Findings; every number in the report section matches a cell output or a results CSV.
 
 Member 4's PubMed runs are the slowest (19,717 nodes, GAT especially). Start the tuning grid first and let it resume across Colab sessions.
 
