@@ -13,7 +13,8 @@ sparse Â, for PyTorch Geometric layers it is data.edge_index.
 Selection rule, the same everywhere: train for cfg.epochs (or until `patience` epochs pass
 without improvement), keep the weights of the epoch with the best validation accuracy
 (ties: lower validation loss). Test accuracy is computed once, after training, on those
-weights. Nothing in the training loop reads the test mask.
+weights. Nothing in the training loop reads the test mask, and tuning passes
+evaluate_test=False so that test accuracy is not even computed there.
 """
 from __future__ import annotations
 
@@ -21,7 +22,7 @@ import copy
 import csv
 import math
 import time
-from dataclasses import dataclass, field
+from dataclasses import asdict, dataclass, field
 from pathlib import Path
 from typing import Callable
 
@@ -56,21 +57,22 @@ class RunResult:
     epochs_run: int
     train_acc: float
     val_acc: float
-    test_acc: float
+    test_acc: float | None  # None when evaluate_test=False (tuning)
     seconds: float
     history: pd.DataFrame = field(repr=False)  # per epoch: train_loss, train_acc, val_loss, val_acc
     model: nn.Module = field(repr=False)  # weights of the best-validation epoch, in eval mode
 
     def row(self) -> dict:
-        return {
+        row = {
             "seed": self.seed,
             "best_epoch": self.best_epoch,
             "epochs_run": self.epochs_run,
             "train_acc": self.train_acc,
             "val_acc": self.val_acc,
-            "test_acc": self.test_acc,
-            "seconds": round(self.seconds, 3),
         }
+        if self.test_acc is not None:
+            row["test_acc"] = self.test_acc
+        return {**row, "seconds": round(self.seconds, 3)}
 
 
 # ---------------------------------------------------------------------------
@@ -117,6 +119,7 @@ def train_run(
     cfg: TrainConfig = TrainConfig(),
     seed: int = 0,
     train_mask: Tensor | None = None,
+    evaluate_test: bool = True,
 ) -> RunResult:
     """Train one model from scratch with one seed. `train_mask` overrides data.train_mask (Experiment 2).
 
@@ -155,15 +158,17 @@ def train_run(
 
     seconds = time.perf_counter() - start
     model.load_state_dict(best_state)
-    final = _loss_acc(model, data, graph, {"train": train_mask, "val": data.val_mask, "test": data.test_mask})
-    model.eval()
+    masks = {"train": train_mask, "val": data.val_mask}
+    if evaluate_test:
+        masks["test"] = data.test_mask
+    final = _loss_acc(model, data, graph, masks)
     return RunResult(
         seed=seed,
         best_epoch=best_epoch,
         epochs_run=len(history),
         train_acc=final["train_acc"],
         val_acc=final["val_acc"],
-        test_acc=final["test_acc"],
+        test_acc=final.get("test_acc"),
         seconds=seconds,
         history=pd.DataFrame(history),
         model=model,
@@ -173,6 +178,11 @@ def train_run(
 # ---------------------------------------------------------------------------
 # Resumable results log (shared by run_seeds, tuning and experiments)
 # ---------------------------------------------------------------------------
+def _cell(value) -> str:
+    """Text of a value exactly as csv.DictWriter stores it."""
+    return "" if value is None else str(value)
+
+
 class ResultsLog:
     """Append-only CSV: one row per finished run, written immediately, so a Colab
     disconnect loses at most the run in progress. Rows are matched on their key columns
@@ -196,7 +206,7 @@ class ResultsLog:
             return pd.Series(False, index=self._text.index)
         hit = pd.Series(True, index=self._text.index)
         for k, v in key.items():
-            hit &= self._text[k] == str(v)
+            hit &= self._text[k] == _cell(v)
         return hit
 
     def has(self, key: dict) -> bool:
@@ -218,7 +228,7 @@ class ResultsLog:
             if new_file:
                 writer.writeheader()
             writer.writerow(row)
-        self._text = pd.concat([self._text, pd.DataFrame([{k: str(row[k]) for k in fields}])], ignore_index=True)
+        self._text = pd.concat([self._text, pd.DataFrame([{k: _cell(row[k]) for k in fields}])], ignore_index=True)
         self._typed = pd.concat([self._typed, pd.DataFrame([row])], ignore_index=True)
 
     def frame(self) -> pd.DataFrame:
@@ -262,23 +272,35 @@ def run_seeds(
     log: ResultsLog | None = None,
     tag: dict | None = None,
     train_mask_fn: Callable[[int], Tensor] | None = None,
+    evaluate_test: bool = True,
+    extra: Callable[[RunResult], dict] | None = None,
 ) -> SeedRuns:
-    """Train once per seed; rows already in `log` with the same `tag` and seed are reused.
+    """Train once per seed; rows already in `log` with the same `tag`, `cfg` and seed are reused.
 
-    `tag` identifies the setting (model name, hyperparameters, k, L, ...) and is stored with
-    every row. `train_mask_fn(seed)` supplies a resampled training mask (Experiment 2).
+    `tag` must describe everything `cfg` does not: model name, hidden units, dropout, depth, k.
+    Prefer models.run_model(), which builds the tag from the model itself.
+    `train_mask_fn(seed)` supplies a resampled training mask (Experiment 2).
+    `extra(result)` returns additional columns computed from the trained model.
     To inspect a reused seed's model, retrain it with train_run(...) and the same seed.
     """
-    tag = dict(tag or {})
+    if log is not None and "model" not in (tag or {}):
+        raise ValueError("a logged run needs a tag with at least a 'model' entry")
+    clash = set(tag or {}) & (set(asdict(cfg)) | {"seed"})
+    if clash:
+        raise ValueError(f"{sorted(clash)} already recorded from cfg/seed; remove from tag")
+    tag = {**(tag or {}), **asdict(cfg)}
     rows, runs = [], {}
     for seed in seeds:
         key = {**tag, "seed": seed}
         if log is not None and log.has(key):
-            rows.append(log.get(key))
+            row = log.get(key)
+            if evaluate_test and "test_acc" not in row:
+                raise ValueError(f"{log.path.name} is a tuning log without test accuracy; use another file")
+            rows.append(row)
             continue
         mask = train_mask_fn(seed) if train_mask_fn is not None else None
-        result = train_run(model_fn, data, graph, cfg, seed=seed, train_mask=mask)
-        row = {**tag, **result.row()}
+        result = train_run(model_fn, data, graph, cfg, seed=seed, train_mask=mask, evaluate_test=evaluate_test)
+        row = {**tag, **result.row(), **(extra(result) if extra is not None else {})}
         if log is not None:
             log.append(row)
         rows.append(row)

@@ -86,17 +86,47 @@ def test_run_seeds_resumes_from_log(setup, tmp_path):
         return make()
 
     log_path = tmp_path / "toy" / "gcn.csv"
-    first = run_seeds(counted, data, a_hat, FAST, seeds=[0, 1, 2], log=ResultsLog(log_path), tag={"model": "gcn", "lr": 0.01})
+    tag = {"model": "gcn", "hidden": 8}
+    first = run_seeds(counted, data, a_hat, FAST, seeds=[0, 1, 2], log=ResultsLog(log_path), tag=tag)
     assert calls["n"] == 3 and len(first.runs) == 3
 
-    resumed = run_seeds(counted, data, a_hat, FAST, seeds=[0, 1, 2, 3], log=ResultsLog(log_path), tag={"model": "gcn", "lr": 0.01})
+    resumed = run_seeds(counted, data, a_hat, FAST, seeds=[0, 1, 2, 3], log=ResultsLog(log_path), tag=tag)
     assert calls["n"] == 4 and list(resumed.runs) == [3]  # only the new seed trained
     cols = ["seed", "val_acc", "test_acc"]
     assert resumed.table[cols].iloc[:3].reset_index(drop=True).equals(first.table[cols].reset_index(drop=True))
 
-    other = run_seeds(counted, data, a_hat, FAST, seeds=[0], log=ResultsLog(log_path), tag={"model": "gcn", "lr": 0.005})
-    assert calls["n"] == 5 and len(other.runs) == 1  # different tag, not reused
-    assert len(ResultsLog(log_path)) == 5
+    run_seeds(counted, data, a_hat, FAST, seeds=[0], log=ResultsLog(log_path), tag={"model": "gcn", "hidden": 4})
+    assert calls["n"] == 5  # different tag, not reused
+    run_seeds(counted, data, a_hat, TrainConfig(epochs=31), seeds=[0], log=ResultsLog(log_path), tag=tag)
+    assert calls["n"] == 6  # same tag but different training config, not reused
+    assert len(ResultsLog(log_path)) == 6
+
+
+def test_logged_runs_need_an_unambiguous_tag(setup, tmp_path):
+    data, a_hat, make = setup
+    log = ResultsLog(tmp_path / "x.csv")
+    with pytest.raises(ValueError, match="model"):
+        run_seeds(make, data, a_hat, FAST, seeds=[0], log=log)
+    with pytest.raises(ValueError, match="lr"):
+        run_seeds(make, data, a_hat, FAST, seeds=[0], log=log, tag={"model": "gcn", "lr": 0.5})
+
+
+def test_tuning_mode_never_computes_test_accuracy(setup, tmp_path):
+    data, a_hat, make = setup
+    log = ResultsLog(tmp_path / "tuning.csv")
+    tuned = run_seeds(make, data, a_hat, FAST, seeds=[0], log=log, tag={"model": "gcn"}, evaluate_test=False)
+    assert tuned.runs[0].test_acc is None and "test_acc" not in tuned.table
+    assert "test_acc" not in log.path.read_text(encoding="utf-8")
+    with pytest.raises(ValueError, match="tuning log"):
+        run_seeds(make, data, a_hat, FAST, seeds=[0], log=log, tag={"model": "gcn"})
+
+
+def test_extra_columns_are_logged_and_reused(setup, tmp_path):
+    data, a_hat, make = setup
+    args = dict(seeds=[0], tag={"model": "gcn"}, extra=lambda r: {"n_layers": len(r.model.layers)})
+    run_seeds(make, data, a_hat, FAST, log=ResultsLog(tmp_path / "e.csv"), **args)
+    again = run_seeds(make, data, a_hat, FAST, log=ResultsLog(tmp_path / "e.csv"), **args)
+    assert not again.runs and again.table["n_layers"].tolist() == [2]
 
 
 def test_log_rejects_mismatched_columns(tmp_path):
