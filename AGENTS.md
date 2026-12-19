@@ -75,6 +75,7 @@ Adapted from OpenAI's `jupyter-notebook` skill (Apache-2.0, [openai/skills](http
 ## Environment notes
 
 - Windows with PowerShell. The Bash tool is Git Bash.
-- No ML packages are installed locally. Heavy runs happen in Colab.
+- `.venv` holds the ML packages (CPU PyTorch); run Python as `.venv\Scripts\python`. Full tuning grids can run in Colab.
+- After changing `Source/`, run `pytest tests/` and `scripts/check_pipeline.py --dataset Cora`.
 - LaTeX: MiKTeX with automatic package installation **off**. A package that isn't installed opens a dialog and hangs the build, so check that a package exists before adding it (see [report/AGENTS.md](report/AGENTS.md)).
 - The GitHub repo is public. Colab clones it without credentials (see the bootstrap cell); never commit secrets or tokens.

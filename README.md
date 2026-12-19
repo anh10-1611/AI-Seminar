@@ -8,7 +8,7 @@ The earlier fuzzy-logic seminar is archived in [legacy/](legacy/).
 
 | What | Where | Why |
 | --- | --- | --- |
-| Shared code (`gcn.py`, `workspace.py`), `requirements.txt` | git: [Source/](Source/) | Reviewed, versioned, imported by all three notebooks |
+| Shared code (see [Using `Source/`](#using-source-in-a-notebook)), `requirements.txt` | git: [Source/](Source/) | Reviewed, versioned, imported by all three notebooks |
 | Notebooks `Cora.ipynb`, `CiteSeer.ipynb`, `PubMed.ipynb` | Google Drive: `notebooks/` | One copy everyone opens in Colab; outputs make them heavy for git |
 | Datasets, tuning tables, figures, checkpoints | Google Drive: `data/`, `results/`, `figures/`, `checkpoints/` | Kept out of git; survive Colab disconnects |
 | Notebook skeleton | git: [templates/dataset_template.ipynb](templates/dataset_template.ipynb) | Source for the three notebooks on Drive |
@@ -54,6 +54,36 @@ To force a location, set the environment variable `P2_DRIVE_ROOT` to the folder'
 - Colab doesn't merge edits: two people saving the same notebook overwrites one person's changes. Give each notebook one owner at a time.
 - Shared logic goes in `Source/*.py` through git, not copy-pasted between notebooks. After pushing a change, set `BRANCH` in the bootstrap cell, then rerun the notebook or restart the runtime to pull it.
 - Write long-running outputs (tuning grids) to `paths.results` and skip configurations already present, so a Colab disconnect doesn't lose finished work.
+
+## Using `Source/` in a notebook
+
+After the two setup cells, `data` is ready with normalised features. Every function that takes `log=` resumes after a disconnect.
+
+```python
+from models import ModelSpec, run_model, retrain, graph_for
+from train import TrainConfig, ResultsLog, predict
+from baseline import tune_mlp, run_mlp, fit_mlp, mlp_hidden
+from tuning import tune_model
+from experiments import depth_sweep, label_sweep, summarise
+import analysis
+
+out = paths.results / DATASET
+analysis.graph_stats(data)                                                    # 2.1
+mlp_rank, mlp_cfg = tune_mlp(data, log=ResultsLog(out / "mlp_tuning.csv"))    # 2.2
+mlp = run_mlp(data, mlp_cfg, log=ResultsLog(out / "mlp_final.csv"))
+gcn = run_model(ModelSpec("gcn"), data, log=ResultsLog(out / "final.csv"))    # 2.3, starting configuration
+ranking, spec, cfg = tune_model("gat", data, log=ResultsLog(out / "tuning.csv"))            # 2.4
+tuned = run_model(spec, data, cfg, log=ResultsLog(out / "final.csv"))         # test accuracy, once
+depth = depth_sweep(data, ModelSpec("gcn"), TrainConfig(), log=ResultsLog(out / "depth.csv"))  # 2.5
+analysis.plot_depth(summarise(depth, ["num_layers"]), DATASET)
+best = retrain(ModelSpec("gcn"), data, TrainConfig(), gcn.best_seed())        # 2.6, best run by validation
+```
+
+[scripts/check_pipeline.py](scripts/check_pipeline.py) uses every function once and is a complete worked example. It downloads a dataset and checks the code against the spec, PyG, networkx and the published accuracies:
+
+```powershell
+.venv\Scripts\python scripts/check_pipeline.py --dataset Cora
+```
 
 ## Building the report
 
