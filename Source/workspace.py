@@ -99,11 +99,17 @@ def get_paths(use_drive: bool = True) -> Paths:
     return paths
 
 
-def load_dataset(name: str, paths: Paths | None = None, transform=None):
-    """Planetoid dataset with the standard public split (masks are not modified)."""
+def load_dataset(name: str, paths: Paths | None = None, normalize: bool = True):
+    """Planetoid dataset with the standard public split (masks are not modified).
+
+    Features are row-normalised by default, because every model (the MLP included) must
+    use the same preprocessing. Pass normalize=False only to inspect the raw features.
+    """
     from torch_geometric.datasets import Planetoid
+    from torch_geometric.transforms import NormalizeFeatures
 
     paths = paths or get_paths()
+    transform = NormalizeFeatures() if normalize else None
     return Planetoid(root=str(paths.data), name=name, split="public", transform=transform)
 
 
