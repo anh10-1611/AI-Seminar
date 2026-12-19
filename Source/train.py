@@ -252,7 +252,7 @@ def format_acc(values) -> str:
 @dataclass
 class SeedRuns:
     table: pd.DataFrame  # one row per seed: key columns + RunResult.row()
-    runs: dict[int, RunResult]  # only the seeds trained in this call; logged seeds are not retrained
+    runs: dict  # seed -> result; only the seeds trained in this call; logged seeds are not retrained
 
     def summary(self, column: str = "test_acc") -> str:
         return format_acc(self.table[column])
@@ -283,12 +283,22 @@ def run_seeds(
     `extra(result)` returns additional columns computed from the trained model.
     To inspect a reused seed's model, retrain it with train_run(...) and the same seed.
     """
-    if log is not None and "model" not in (tag or {}):
-        raise ValueError("a logged run needs a tag with at least a 'model' entry")
-    clash = set(tag or {}) & (set(asdict(cfg)) | {"seed"})
+    cfg_columns = asdict(cfg)
+    clash = set(tag or {}) & (set(cfg_columns) | {"seed"})
     if clash:
         raise ValueError(f"{sorted(clash)} already recorded from cfg/seed; remove from tag")
-    tag = {**(tag or {}), **asdict(cfg)}
+
+    def run_one(seed: int) -> RunResult:
+        mask = train_mask_fn(seed) if train_mask_fn is not None else None
+        return train_run(model_fn, data, graph, cfg, seed=seed, train_mask=mask, evaluate_test=evaluate_test)
+
+    return seed_loop(run_one, {**(tag or {}), **cfg_columns}, seeds, log, evaluate_test, extra)
+
+
+def seed_loop(run_one, tag: dict, seeds, log: ResultsLog | None, evaluate_test: bool = True, extra=None) -> SeedRuns:
+    """Call run_one(seed) for every seed not yet in `log`. run_one returns an object with a row() dict."""
+    if log is not None and "model" not in tag:
+        raise ValueError("a logged run needs a tag with at least a 'model' entry")
     rows, runs = [], {}
     for seed in seeds:
         key = {**tag, "seed": seed}
@@ -298,11 +308,21 @@ def run_seeds(
                 raise ValueError(f"{log.path.name} is a tuning log without test accuracy; use another file")
             rows.append(row)
             continue
-        mask = train_mask_fn(seed) if train_mask_fn is not None else None
-        result = train_run(model_fn, data, graph, cfg, seed=seed, train_mask=mask, evaluate_test=evaluate_test)
+        result = run_one(seed)
         row = {**tag, **result.row(), **(extra(result) if extra is not None else {})}
         if log is not None:
             log.append(row)
         rows.append(row)
         runs[seed] = result
     return SeedRuns(table=pd.DataFrame(rows), runs=runs)
+
+
+def rank_configs(table: pd.DataFrame, config_columns: list[str]) -> pd.DataFrame:
+    """One row per configuration: mean and std validation accuracy in %, best first.
+
+    Uses validation accuracy only. Ties keep the order in which configurations were run,
+    so list the simpler configuration first in a grid.
+    """
+    grouped = table.groupby(config_columns, sort=False, dropna=False)["val_acc"]
+    out = grouped.agg(val_mean=lambda v: mean_std(v)[0], val_std=lambda v: mean_std(v)[1], seeds="size")
+    return out.reset_index().sort_values("val_mean", ascending=False, kind="stable", ignore_index=True)
