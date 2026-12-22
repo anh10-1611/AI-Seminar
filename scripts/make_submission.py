@@ -5,13 +5,14 @@
         --report report/Report.pdf
 
 Downloads the notebooks from Drive first (or point --notebooks at the Drive for desktop
-folder). Datasets are never included. Warns about notebooks without outputs and archives
-over 20 MB (which must be shared through a Drive link instead).
+folder). Datasets are never included. Warns about notebooks without outputs, trial (QUICK)
+runs, unfinished Findings, the wrong DATASET, and archives over 20 MB (which must be shared through a Drive link instead).
 """
 from __future__ import annotations
 
 import argparse
 import json
+import re
 import shutil
 import sys
 import zipfile
@@ -29,6 +30,23 @@ def unexecuted_cells(nb_path: Path) -> int:
         for c in nb["cells"]
         if c["cell_type"] == "code" and "".join(c["source"]).strip() and c.get("execution_count") is None
     )
+
+
+def content_warnings(nb_path: Path) -> list[str]:
+    """Problems that an executed notebook can still have."""
+    cells = json.loads(nb_path.read_text(encoding="utf-8"))["cells"]
+    code = "\n".join("".join(c["source"]) for c in cells if c["cell_type"] == "code")
+    text = "\n".join("".join(c["source"]) for c in cells if c["cell_type"] == "markdown")
+    found = []
+    if re.search(r"^QUICK\s*=\s*True", code, re.M):
+        found.append("QUICK = True: these are trial numbers, not valid results; rerun with QUICK = False")
+    if not re.search(rf"^DATASET\s*=\s*[\"']{nb_path.stem}[\"']", code, re.M):
+        found.append(f"DATASET is not set to {nb_path.stem}")
+    if todos := text.count("TODO:"):
+        found.append(f"{todos} Findings cell(s) still contain a TODO")
+    if any(o["output_type"] == "error" for c in cells for o in c.get("outputs", [])):
+        found.append("a cell ended with an error")
+    return found
 
 
 def main() -> int:
@@ -55,6 +73,8 @@ def main() -> int:
         missing = unexecuted_cells(nb)
         if missing:
             print(f"WARNING  {name}: {missing} code cell(s) have no outputs; the notebooks must be submitted executed")
+        for problem in content_warnings(nb):
+            print(f"WARNING  {name}: {problem}")
         shutil.copy2(nb, source / name)
 
     for f in sorted((ROOT / "Source").iterdir()):

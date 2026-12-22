@@ -28,7 +28,8 @@ Breaking any of these costs marks, however good the code is.
 Adapted from OpenAI's `jupyter-notebook` skill (Apache-2.0, [openai/skills](https://github.com/openai/skills/tree/main/skills/.curated/jupyter-notebook)), plus this project's rules.
 
 **Structure.**
-- Start from [templates/dataset_template.ipynb](templates/dataset_template.ipynb). Keep its first two cells (bootstrap, setup) unchanged apart from `DATASET` and `BRANCH`.
+- Start from [templates/dataset_template.ipynb](templates/dataset_template.ipynb). It is the reference notebook with all code for 2.1 to 2.6: per dataset, change only `DATASET`. Fixes that concern every dataset go in the template, not in one copy.
+- The Findings are the owner's own analysis. An agent may check them against the outputs, but leaves the writing to the owner unless asked.
 - Follow the spec's order: 2.1 to 2.6, one `##` heading each, matching the template.
 - Each section has three parts:
   - a short markdown cell saying what the step does and what to look for;
@@ -67,7 +68,7 @@ Adapted from OpenAI's `jupyter-notebook` skill (Apache-2.0, [openai/skills](http
 
 **Final check before handing over a notebook.**
 - Runs top to bottom.
-- Every template checklist item is done.
+- `QUICK = False`, and every Findings question is answered.
 - Every number in a Findings cell appears in an output above it.
 - No giant outputs.
 - No TODOs left unless labelled and reported.
@@ -75,6 +76,7 @@ Adapted from OpenAI's `jupyter-notebook` skill (Apache-2.0, [openai/skills](http
 ## Environment notes
 
 - Windows with PowerShell. The Bash tool is Git Bash.
-- No ML packages are installed locally. Heavy runs happen in Colab.
+- `.venv` holds the ML packages (CPU PyTorch); run Python as `.venv\Scripts\python`. Full tuning grids can run in Colab.
+- After changing `Source/`, run `pytest tests/` and `scripts/check_pipeline.py --dataset Cora`.
 - LaTeX: MiKTeX with automatic package installation **off**. A package that isn't installed opens a dialog and hangs the build, so check that a package exists before adding it (see [report/AGENTS.md](report/AGENTS.md)).
 - The GitHub repo is public. Colab clones it without credentials (see the bootstrap cell); never commit secrets or tokens.

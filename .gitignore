@@ -23,9 +23,11 @@ dist/
 *.bbl
 *.blg
 
-# Python cache
+# Python cache and virtual environment
 __pycache__/
 *.pyc
+.venv/
+.pytest_cache/
 
 # VS Code / OS
 .vscode/*

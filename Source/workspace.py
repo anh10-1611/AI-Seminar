@@ -23,9 +23,13 @@ from __future__ import annotations
 import os
 import random
 import sys
+import warnings
 from dataclasses import dataclass
 from pathlib import Path
 from typing import Iterator
+
+# Raised inside PyTorch Geometric's own imports; nothing in this project uses torch.jit.
+warnings.filterwarnings("ignore", message=".*torch.jit.*", category=FutureWarning)
 
 DRIVE_FOLDER = "CS420-Project2-GNN"
 ENV_VAR = "P2_DRIVE_ROOT"
@@ -44,8 +48,8 @@ class Paths:
     on_drive: bool
 
     def __str__(self) -> str:
-        where = "Google Drive" if self.on_drive else "local folders (no Drive found)"
-        return f"Workspace: {self.root} [{where}]"
+        # The local path is not printed: it contains the user name, and notebook outputs are public.
+        return f"Workspace: {self.root} [Google Drive]" if self.on_drive else "Workspace: current folder (no Drive)"
 
 
 def in_colab() -> bool:
@@ -99,11 +103,17 @@ def get_paths(use_drive: bool = True) -> Paths:
     return paths
 
 
-def load_dataset(name: str, paths: Paths | None = None, transform=None):
-    """Planetoid dataset with the standard public split (masks are not modified)."""
+def load_dataset(name: str, paths: Paths | None = None, normalize: bool = True):
+    """Planetoid dataset with the standard public split (masks are not modified).
+
+    Features are row-normalised by default, because every model (the MLP included) must
+    use the same preprocessing. Pass normalize=False only to inspect the raw features.
+    """
     from torch_geometric.datasets import Planetoid
+    from torch_geometric.transforms import NormalizeFeatures
 
     paths = paths or get_paths()
+    transform = NormalizeFeatures() if normalize else None
     return Planetoid(root=str(paths.data), name=name, split="public", transform=transform)
 
 
