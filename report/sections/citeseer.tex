@@ -5,6 +5,8 @@
 
 \subsection{Graph Exploration}
 
+Table~\ref{tab:citeseer-graph} summarises the structural properties of CiteSeer ($3{,}327$ papers, $3{,}703$ bag-of-words features, $6$ topic classes). With $4{,}552$ undirected edges, the citation network is sparse (average degree $2.74$) and fragmented into $438$ connected components: a largest component of $2{,}120$ nodes ($63.7\%$ of the graph) alongside $437$ smaller components, including $48$ isolated nodes with degree zero.
+
 \begin{table}[!t]
 \centering
 \caption{CiteSeer Graph Statistics}
@@ -13,27 +15,33 @@
 \toprule
 Statistic & Value \\
 \midrule
-Undirected edges & \tbd \\
-Average degree & \tbd \\
-Connected components & \tbd \\
-Largest component (nodes) & \tbd \\
-Isolated nodes & \tbd \\
-Edge homophily ratio $h$ & \tbd \\
+Undirected edges & 4{,}552 \\
+Average degree & 2.74 \\
+Connected components & 438 \\
+Largest component (nodes) & 2{,}120 \\
+Isolated nodes & 48 \\
+Edge homophily ratio $h$ & 0.7355 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\todo{Class balance across whole graph / train / val / test; shape of the degree distribution (heavy-tailed?); how a GCN vs an MLP classifies isolated nodes; what $h$ predicts about the usefulness of the graph.}
+The class distributions in the notebook (Section~2.1) show moderate imbalance across the whole graph: Class~0 is the smallest ($264$ nodes, $7.9\%$), whereas Classes~1--5 contain $508$ to $701$ nodes each ($15.3\%$--$21.1\%$). By design, the public training split ($120$ nodes) is uniform at $20$ nodes per class, over-representing Class~0 relative to the validation ($500$ nodes, $29$--$116$ per class) and test ($1{,}000$ nodes, $77$ in Class~0 up to $231$ in Class~3) splits. On log--log axes, the degree distribution in the notebook (Section~2.1) follows a heavy-tailed downward slope: most connected papers have degree $1$ or $2$, while a few hubs reach degrees approaching $10^{2}$.
+
+For an isolated node $i$, adding a self-loop sets $\tilde{d}_{i} = 1$, so row $i$ of $\Ahat$ in~\eqref{eq:ahat} has $\Ahat_{ii} = 1$ and zeros elsewhere. Consequently, $(\Ahat H^{(\ell)} W^{(\ell)})_{i} = H_{i}^{(\ell)} W^{(\ell)}$: a GCN receives no neighbour information and acts at inference like a two-layer MLP on $x_{i}$ alone, except that its weights were fitted primarily to smoothed features of connected training nodes. Overall, the edge homophily ratio $h = 0.7355$ ($73.55\%$ same-class citations, well above the $1/6$ uniform baseline and visible in the 2-hop ego-graph of node $464$ in the notebook, Section~2.1) indicates that neighbourhood aggregation should substantially outperform features alone, although fragmentation and $26.45\%$ cross-topic edges limit the gain relative to denser, more homophilous graphs.
 
 \subsection{MLP Baseline}
 
-\todo{Selected hidden size and $\alpha$, validation accuracy, test accuracy (mean $\pm$ std).}
+On training-node features alone, grid search over hidden widths $\{16, 64, 128\}$ and $L_{2}$ penalties $\alpha \in \{10^{-4}, 10^{-2}, 10^{-1}, 1.0\}$ selected $16$ hidden units and $\alpha = 0.1$, with validation accuracy \pmstd{56.2}{0.7}\% ($56.24\%$ mean in the grid table; notebook, Section~2.2). Evaluated once over the 10 seeds, this baseline achieves \pmstd{60.2}{0.4}\% test accuracy while reaching \pmstd{100.0}{0.0}\% training accuracy. Validation performance is governed mainly by $\alpha$: weak regularisation ($\alpha = 10^{-4}$, $45.62\%$--$48.88\%$) allows severe overfitting of $120$ examples in $3{,}703$ dimensions, whereas $\alpha = 1.0$ underfits ($33.74\%$--$40.26\%$).
 
 \subsection{GCN from Scratch}
 
-\todo{Test accuracy with the starting configuration; what the training curves show (convergence epoch, overfitting, gap between training and validation accuracy).}
+On CiteSeer, $\Ahat$ contains $12{,}431$ non-zeros ($2 \times 4{,}552$ directed edges plus $3{,}327$ self-loops), requiring $0.25$~MB in sparse COO format versus $44.28$~MB ($0.0443$~GB) dense float32, a $178.1\times$ saving. Trained with the starting configuration of~\cite{kipf2017gcn}, our from-scratch GCN achieves \pmstd{70.5}{0.5}\% test accuracy (within $0.2$~pp of the $70.3\%$ reported in~\cite{kipf2017gcn}), improving over the MLP by $+10.3$~pp. The training curves in the notebook (Section~2.3, seed~$0$) show cross-entropy loss falling smoothly from $1.80$ to below $0.50$; validation accuracy rises rapidly within $25$ epochs and plateaus near $70\%$--$72\%$ (best epoch~$96$), while training accuracy exceeds $95\%$, leaving a $\sim 25$~pp generalisation gap controlled by best-validation checkpointing.
 
 \subsection{Library Models and Tuning}
+
+With the starting configuration, PyTorch Geometric's \texttt{GCNConv} also achieves \pmstd{70.5}{0.5}\% test accuracy ($+0.00$~pp difference from our GCN), confirming exact equivalence under matched symmetric normalisation, Xavier initialisation, post-aggregation bias, input dropout, and first-layer weight decay.
+
+Table~\ref{tab:citeseer-tuning} lists the configurations selected by validation grid search (full 16-configuration rankings are in the notebook, Section~2.4). For \texttt{GCNConv} (and our GCN), top configurations cluster tightly ($72.62\%$--$73.08\%$ across the top seven settings, within one standard deviation), whereas \texttt{GAT}~\cite{velickovic2018gat} ($8$ heads) prefers $\mathrm{lr} = 0.01$ ($72.90\%$--$73.52\%$ across the top five settings) and degrades sharply to $51.62\%$--$60.44\%$ when $\mathrm{dropout} = 0.8$, $\mathrm{lr} = 0.05$, and $\mathrm{WD} = 5\times10^{-3}$ are combined.
 
 \begin{table}[!t]
 \centering
@@ -44,52 +52,56 @@ Edge homophily ratio $h$ & \tbd \\
 \toprule
 Model & Hidden & Dropout & LR & WD & Val.\ acc.\ (\%) \\
 \midrule
-Our GCN  & \tbd & \tbd & \tbd & \tbd & \tbd \\
-GCNConv  & \tbd & \tbd & \tbd & \tbd & \tbd \\
-\todo{GAT} & \tbd & \tbd & \tbd & \tbd & \tbd \\
+Our GCN & 16 & 0.5 & 0.05 & $5\times10^{-3}$ & \pmstd{73.1}{0.8} \\
+GCNConv & 16 & 0.5 & 0.05 & $5\times10^{-3}$ & \pmstd{73.1}{0.8} \\
+GAT     & 64 & 0.8 & 0.01 & $5\times10^{-4}$ & \pmstd{73.5}{0.7} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\todo{Gap between our GCN and GCNConv at the same configuration; if it exceeds 2 pp, the cause. Full tuning table is in the notebook.}
-
 \subsection{Depth and Over-Smoothing}
+
+Table~\ref{tab:citeseer-depth} reports the effect of stacking $L \in \{1, 2, 4, 8, 16\}$ GCN layers with all other starting hyperparameters fixed (curves in the notebook, Section~2.5). Depth $L = 2$ performs best (\pmstd{70.5}{0.5}\%), slightly ahead of $L = 1$ (\pmstd{69.6}{0.9}\%), where 1-hop smoothed $3{,}703$-dimensional features are already largely separable. Accuracy drops from $L = 4$ onward to \pmstd{61.8}{3.9}\%, \pmstd{44.6}{5.8}\% ($L = 8$), and \pmstd{22.5}{5.8}\% ($L = 16$). Meanwhile, mean pairwise cosine similarity of the output logits rises monotonically from $0.074$ ($L = 1$) to $0.711$ ($L = 16$). Repeated multiplication by $\Ahat$ expands each node's receptive field to $L$ hops, averaging across overlapping neighbourhoods until representations within each component converge (over-smoothing~\cite{li2018deeper}). Because accuracy degrades at $L = 4$--$8$ before logit similarity saturates, vanishing gradients and compounded $0.5$ dropout across residual-free layers also contribute to deep-model failure.
 
 \begin{table}[!t]
 \centering
 \caption{CiteSeer: Effect of GCN Depth $L$}
 \label{tab:citeseer-depth}
+\setlength{\tabcolsep}{3.5pt}
 \begin{tabular}{@{}lccccc@{}}
 \toprule
 $L$ & 1 & 2 & 4 & 8 & 16 \\
 \midrule
-Test acc.\ (\%) & \tbd & \tbd & \tbd & \tbd & \tbd \\
-Mean cosine sim. & \tbd & \tbd & \tbd & \tbd & \tbd \\
+Test mean (\%)   & 69.6 & 70.5 & 61.8 & 44.6 & 22.5 \\
+Test std.\ (\%)  & 0.9  & 0.5  & 3.9  & 5.8  & 5.8  \\
+Mean cosine sim. & 0.074 & 0.116 & 0.147 & 0.184 & 0.711 \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\todo{Explain the trend with the receptive field: after $L$ layers a node averages over its $L$-hop neighbourhood, so representations converge.}
-
 \subsection{Fewer Labels}
+
+Table~\ref{tab:citeseer-labels} compares the tuned MLP and our GCN across resampled training budgets of $k \in \{1, 2, 5, 10, 20\}$ labels per class outside validation and test (plot in the notebook, Section~2.5). The GCN outperforms the MLP at every $k$, with the gain rising from $+11.2$~pp at $k = 1$ to a peak of $+17.4$~pp at $k = 10$ ($+16.5$~pp at $k = 5$) before narrowing to $+14.6$~pp at $k = 20$. Unlike a single connected graph, CiteSeer's $438$ components and low degree ($2.74$) mean that $k = 1$--$2$ ($6$--$12$ total labels) leaves many components and $2$-hop neighbourhoods without any labelled anchor. At $k = 5$--$10$ ($30$--$60$ labels), $2$-hop propagation covers most of the giant component while direct feature supervision remains too scarce for the MLP; by $k = 20$, additional labels let the MLP recover part of the gap and reduce test standard deviation across seeds to $0.8\%$ (MLP) and $1.2\%$ (GCN).
 
 \begin{table}[!t]
 \centering
 \caption{CiteSeer: Test Accuracy (\%) with $k$ Labels per Class}
 \label{tab:citeseer-labels}
+\setlength{\tabcolsep}{3.5pt}
 \begin{tabular}{@{}lccccc@{}}
 \toprule
 $k$ & 1 & 2 & 5 & 10 & 20 \\
 \midrule
-MLP & \tbd & \tbd & \tbd & \tbd & \tbd \\
-GCN & \tbd & \tbd & \tbd & \tbd & \tbd \\
+MLP mean / std & 24.5 / 5.0 & 29.7 / 9.1 & 41.0 / 10.2 & 47.0 / 4.8 & 56.4 / 0.8 \\
+GCN mean / std & 35.6 / 8.6 & 43.8 / 4.0 & 57.5 / 6.2  & 64.4 / 5.1 & 70.9 / 1.2 \\
+Gain (pp)      & +11.2      & +14.0      & +16.5       & +17.4      & +14.6      \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\todo{For which $k$ the graph helps most, and why.}
-
 \subsection{Evaluation and Insights}
+
+Table~\ref{tab:citeseer-results} summarises final test accuracies over 10 seeds. All three GNNs exceed the MLP baseline by $10.4$--$11.4$~pp (more than $8\times$ the standard deviations). \texttt{GAT} achieves the highest mean test accuracy (\pmstd{71.6}{1.0}\%), $1.0$~pp ahead of tuned \texttt{GCNConv} and our GCN (\pmstd{70.6}{1.2}\%), though their one-standard-deviation intervals overlap. Tuning improved GCN validation accuracy from $72.0\%$ to $73.1\%$, yielding only $+0.1$~pp on test over the starting configuration (\pmstd{70.5}{0.5}\%) with higher variance from $\mathrm{lr} = 0.05$.
 
 \begin{table}[!t]
 \centering
@@ -99,12 +111,14 @@ GCN & \tbd & \tbd & \tbd & \tbd & \tbd \\
 \toprule
 Model & Test accuracy \\
 \midrule
-MLP & \tbd \\
-Our GCN & \tbd \\
-GCNConv & \tbd \\
-\todo{GAT} & \tbd \\
+MLP     & \pmstd{60.2}{0.4} \\
+Our GCN & \pmstd{70.6}{1.2} \\
+GCNConv & \pmstd{70.6}{1.2} \\
+GAT     & \pmstd{71.6}{1.0} \\
 \bottomrule
 \end{tabular}
 \end{table}
 
-\todo{Classification reports and confusion matrices (best run by validation accuracy): which classes improve or are confused. t-SNE: how separated the classes are for GCN vs MLP. Where the graph helps or hurts: accuracy by degree bucket and by neighbour-label agreement.}
+Comparing the best validation runs ($60.0\%$ test accuracy for MLP, seed~$9$; $70.9\%$ for our GCN, seed~$0$; classification reports and confusion matrices in the notebook, Section~2.6), graph propagation improves Classes~1--5, led by Class~2 ($+21.5$~pp, $52.5\% \to 74.0\%$), Class~1 ($+18.7$~pp, $52.7\% \to 71.4\%$), and Class~4 ($+17.2$~pp, $72.8\% \to 89.9\%$, F1~$0.822$), while raising Class~5 precision from $0.594$ to $0.862$. Conversely, minority Class~0 ($77$ test nodes) drops by $-32.5$~pp ($44.2\% \to 11.7\%$, recall~$0.117$), with $26$, $15$, and $14$ of its test papers absorbed into Classes~1, 4, and~3, and residual confusion persists between Classes~2 and~3 ($29$ and $16$ nodes) and from Class~5 to~2 ($28$ nodes). Consistently, the t-SNE projections in the notebook (Section~2.6) show the first GCN layer separating Classes~3, 4, and~5 into compact outer clusters compared with the diffuse MLP hidden layer, whereas Class~0 sits across the central overlap region.
+
+Breaking test accuracy down by node neighbourhood (notebook, Section~2.6) explains where the graph helps or hurts. By neighbour-label agreement, the GCN gains $+20.7$~pp at $51\%$--$99\%$ agreement ($111$ nodes, $63.1\% \to 83.8\%$) and $+14.7$~pp at $100\%$ agreement ($591$ nodes, $68.4\% \to 83.1\%$), gains $+3.1$~pp at $1\%$--$50\%$ ($130$ nodes), and loses $-2.6$~pp on heterophilous nodes with $0\%$ same-label neighbours ($156$ nodes, $37.8\% \to 35.3\%$). By degree, connected nodes gain across all buckets, rising from $+11.2$~pp (degree~$1$, $367$ nodes) and $+9.3$~pp (degree~$2$, $246$ nodes) to $+13.1$~pp (degree~$3$--$4$, $222$ nodes) and $+13.4$~pp (degree~$5$--$9$, $119$ nodes, $65.5\% \to 79.0\%$), before tapering on high-degree hubs ($10+$, $34$ nodes, $+2.9$~pp) and isolated test nodes ($12$ nodes, $66.7\%$ vs $58.3\%$, a single-node difference).
